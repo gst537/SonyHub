@@ -38,10 +38,10 @@ Sony Hub brings Sony Sound Connect hardware controls natively to macOS 12+ with 
 
 ### Homebrew (Recommended)
 
-Skips macOS Gatekeeper quarantine prompts cleanly and supports `brew upgrade`:
+Skips macOS Gatekeeper quarantine prompts cleanly and supports `brew upgrade` (on Homebrew 7+, run `brew trust gst537/tap` once when prompted):
 
 ```bash
-brew install --cask gst537/tap/sony-hub
+brew install --cask --no-quarantine gst537/tap/sony-hub
 ```
 
 ### Download DMG (Drag &amp; Drop)
