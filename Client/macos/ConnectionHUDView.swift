@@ -118,7 +118,15 @@ struct ConnectionHUDView: View {
                             .font(.system(size: 10, weight: .medium))
                             .foregroundColor(palette.secondary)
 
-                        if model.batteryLevel >= 0 {
+                        if model.hasDualBattery {
+                            Text("•")
+                                .font(.system(size: 9))
+                                .foregroundColor(palette.secondary)
+                            Text(dualBatterySummary)
+                                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                .foregroundColor(palette.primary)
+                                .lineLimit(1)
+                        } else if model.batteryLevel >= 0 {
                             Text("•")
                                 .font(.system(size: 9))
                                 .foregroundColor(palette.secondary)
@@ -197,10 +205,12 @@ struct ConnectionHUDView: View {
                 Text(title)
                     .font(.system(size: 10.5, weight: .semibold))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .allowsTightening(true)
             }
             .foregroundColor(isSelected ? palette.selectedText : palette.secondary)
             .padding(.vertical, 6)
-            .padding(.horizontal, 8)
+            .padding(.horizontal, 5)
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -213,6 +223,15 @@ struct ConnectionHUDView: View {
         }
         .buttonStyle(PlainButtonStyle())
         .accessibilityLabel(title)
+    }
+
+    private var dualBatterySummary: String {
+        let left = model.batteryLeft >= 0 ? "L \(model.batteryLeft)%" : "L --"
+        let right = model.batteryRight >= 0 ? "R \(model.batteryRight)%" : "R --"
+        if model.batteryCase >= 0 {
+            return "\(left) · \(right) · Case \(model.batteryCase)%"
+        }
+        return "\(left) · \(right)"
     }
 
     private func batterySymbol(level: Int) -> String {

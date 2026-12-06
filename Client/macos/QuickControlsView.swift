@@ -15,8 +15,7 @@ struct QuickControlsView: View {
 
     private var palette: Palette { theme.palette(colorScheme) }
 
-    // 320pt gives each mode segment a little more room than the window's at its 360pt minimum, so
-    // "Noise Canceling" fits within the mode control's minimum scale. The height follows the content.
+    // 356pt gives full room for dual-battery + case cells and an untruncated "Noise Canceling" segment.
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if model.connected {
@@ -28,7 +27,7 @@ struct QuickControlsView: View {
             footer
         }
         .padding(14)
-        .frame(width: 320)
+        .frame(width: 356)
         .background(palette.background)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
@@ -61,14 +60,25 @@ struct QuickControlsView: View {
     @ViewBuilder
     private var connectedContent: some View {
         HStack(spacing: 12) {
-            ProductImage(deviceName: model.deviceName, size: 56)
-            VStack(alignment: .leading, spacing: 6) {
+            ProductImage(deviceName: model.deviceName, size: 52)
+            VStack(alignment: .leading, spacing: 5) {
                 Text(model.deviceName)
                     .font(.system(size: 15, weight: .bold))
                     .foregroundColor(palette.primary)
                     .lineLimit(1)
-                StatusChips(model: model, showsMode: false)
+                if model.hasDualBattery {
+                    if !model.codec.isEmpty {
+                        StatusChips(model: model, showsBattery: false, showsMode: false, alignment: .leading)
+                    }
+                } else {
+                    StatusChips(model: model, showsMode: false, alignment: .leading)
+                }
             }
+            Spacer(minLength: 0)
+        }
+
+        if model.hasDualBattery {
+            DualBatteryBar(model: model)
         }
 
         AmbientModeControl(model: model)

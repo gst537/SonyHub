@@ -1222,9 +1222,69 @@ struct ProductImage: View {
 }
 
 // Battery, codec and (optionally) the current mode as capsule chips.
+struct DualBatteryBar: View {
+    @ObservedObject var model: HeadphonesModel
+
+    @Environment(\.appTheme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var palette: Palette { theme.palette(colorScheme) }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            batteryCell("L", level: model.batteryLeft, charging: model.batteryLeftCharging)
+            batteryCell("R", level: model.batteryRight, charging: model.batteryRightCharging)
+            if model.batteryCase >= 0 {
+                batteryCell("Case", level: model.batteryCase, charging: model.batteryCaseCharging)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func batteryCell(_ label: String, level: Int, charging: Bool) -> some View {
+        let reporting = level >= 0
+        let tint: Color = !reporting
+            ? palette.secondary.opacity(0.45)
+            : (level <= 20 && !charging ? palette.danger : palette.accent)
+        let titleText = theme.isSignature ? label.uppercased() : label
+
+        return HStack(spacing: 4) {
+            Image(systemName: !reporting ? "battery.0" : (charging ? "bolt.fill" : batterySymbol(level)))
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundColor(tint)
+            Text(titleText)
+                .font(.system(size: theme.isSignature ? 10 : 11, weight: .medium))
+                .foregroundColor(palette.secondary)
+            Text(reporting ? "\(level)%" : "--")
+                .font(.system(size: theme.isSignature ? 10.5 : 11, weight: .semibold, design: theme.isSignature ? .monospaced : .rounded))
+                .foregroundColor(reporting ? palette.primary : palette.secondary.opacity(0.6))
+        }
+        .lineLimit(1)
+        .fixedSize(horizontal: true, vertical: false)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 5)
+        .padding(.horizontal, 6)
+        .background(palette.raised, in: RoundedRectangle(cornerRadius: theme.isSignature ? 99 : 8, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: theme.isSignature ? 99 : 8, style: .continuous)
+                .strokeBorder(palette.cardStroke, lineWidth: 1)
+        )
+    }
+}
+
+private func batterySymbol(_ level: Int) -> String {
+    switch level {
+    case ...15: return "battery.0"
+    case ...50: return "battery.25"
+    default: return "battery.100"
+    }
+}
+
 struct StatusChips: View {
     @ObservedObject var model: HeadphonesModel
+    var showsBattery = true
     var showsMode = true
+    var alignment: HorizontalAlignment = .center
 
     @Environment(\.appTheme) private var theme
     @Environment(\.colorScheme) private var colorScheme
@@ -1240,49 +1300,48 @@ struct StatusChips: View {
     }
 
     var body: some View {
-        HStack(spacing: 6) {
-            chip {
-                if model.hasDualBattery {
-                    budBattery("L", model.batteryLeft, charging: model.batteryLeftCharging)
-                    Text("·").foregroundColor(palette.secondary.opacity(0.5))
-                    budBattery("R", model.batteryRight, charging: model.batteryRightCharging)
-                    if model.batteryCase >= 0 {
-                        Text("·").foregroundColor(palette.secondary.opacity(0.5))
-                        budBattery("Case", model.batteryCase, charging: model.batteryCaseCharging)
-                    }
-                } else if model.batteryLevel >= 0 {
-                    Image(systemName: model.batteryCharging ? "bolt.fill" : batterySymbol(model.batteryLevel))
-                        .foregroundColor(model.batteryLevel <= 20 ? palette.danger : palette.accent)
-                    chipText("\(model.batteryLevel)%")
-                } else {
-                    Circle().fill(palette.accent).frame(width: 6, height: 6)
-                    chipText("Connected")
-                }
+        VStack(alignment: alignment, spacing: 6) {
+            if showsBattery && model.hasDualBattery {
+                DualBatteryBar(model: model)
             }
-            if !model.codec.isEmpty {
-                chip {
-                    if model.codec.uppercased().contains("LDAC") {
-                        HStack(spacing: 3) {
-                            Text("HI-RES")
-                                .font(.system(size: 7.5, weight: .black))
-                                .padding(.horizontal, 3)
-                                .padding(.vertical, 1)
-                                .background(theme.isSignature ? Color(hex: 0xd4af37) : palette.accent, in: RoundedRectangle(cornerRadius: 2))
-                                .foregroundColor(.black)
-                            chipText("LDAC")
+            HStack(spacing: 6) {
+                if showsBattery && !model.hasDualBattery {
+                    chip {
+                        if model.batteryLevel >= 0 {
+                            Image(systemName: model.batteryCharging ? "bolt.fill" : batterySymbol(model.batteryLevel))
+                                .foregroundColor(model.batteryLevel <= 20 ? palette.danger : palette.accent)
+                            chipText("\(model.batteryLevel)%")
+                        } else {
+                            Circle().fill(palette.accent).frame(width: 6, height: 6)
+                            chipText("Connected")
                         }
-                    } else {
-                        chipText(model.codec)
                     }
                 }
-            }
-            if showsMode {
-                chip {
-                    HStack(spacing: 4) {
-                        Image(systemName: modeIcon(model.mode))
-                            .font(.system(size: 9.5, weight: .semibold))
-                            .foregroundColor(palette.accent)
-                        chipText(model.mode.displayName)
+                if !model.codec.isEmpty {
+                    chip {
+                        if model.codec.uppercased().contains("LDAC") {
+                            HStack(spacing: 3) {
+                                Text("HI-RES")
+                                    .font(.system(size: 7.5, weight: .black))
+                                    .padding(.horizontal, 3)
+                                    .padding(.vertical, 1)
+                                    .background(theme.isSignature ? Color(hex: 0xd4af37) : palette.accent, in: RoundedRectangle(cornerRadius: 2))
+                                    .foregroundColor(.black)
+                                chipText("LDAC")
+                            }
+                        } else {
+                            chipText(model.codec)
+                        }
+                    }
+                }
+                if showsMode {
+                    chip {
+                        HStack(spacing: 4) {
+                            Image(systemName: modeIcon(model.mode))
+                                .font(.system(size: 9.5, weight: .semibold))
+                                .foregroundColor(palette.accent)
+                            chipText(model.mode.displayName)
+                        }
                     }
                 }
             }
@@ -1294,6 +1353,7 @@ struct StatusChips: View {
             .font(.system(size: theme.isSignature ? 10 : 11, weight: .semibold))
             .foregroundColor(palette.secondary)
             .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
             .padding(.horizontal, 9)
             .padding(.vertical, 4)
             .background(palette.raised, in: Capsule())
@@ -1302,24 +1362,6 @@ struct StatusChips: View {
 
     private func chipText(_ text: String) -> Text {
         Text(theme.isSignature ? text.uppercased() : text).tracking(theme.isSignature ? 0.8 : 0)
-    }
-
-    private func budBattery(_ label: String, _ level: Int, charging: Bool) -> some View {
-        HStack(spacing: 3) {
-            Image(systemName: level < 0 ? "battery.0" : (charging ? "bolt.fill" : batterySymbol(level)))
-                .foregroundColor(level < 0 ? palette.secondary.opacity(0.5)
-                                 : (level <= 20 && !charging ? palette.danger : palette.accent))
-            chipText(level < 0 ? "\(label) --" : "\(label) \(level)%")
-                .foregroundColor(palette.secondary.opacity(level < 0 ? 0.5 : 1.0))
-        }
-    }
-
-    private func batterySymbol(_ level: Int) -> String {
-        switch level {
-        case ...15: return "battery.0"
-        case ...50: return "battery.25"
-        default: return "battery.100"
-        }
     }
 }
 
@@ -1387,16 +1429,17 @@ struct AmbientModeControl: View {
                         .strokeBorder(palette.cardStroke, lineWidth: 1)
                 }
 
-                HStack(spacing: 5) {
+                HStack(spacing: 4) {
                     Image(systemName: modeIcon(mode))
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 10.5, weight: .semibold))
                     Text(mode.displayName)
-                        .font(.system(size: 11.5, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .minimumScaleFactor(0.72)
+                        .allowsTightening(true)
                 }
                 .foregroundColor(selected ? palette.selectedText : palette.secondary)
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 5)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
             }

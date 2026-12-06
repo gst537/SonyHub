@@ -82,7 +82,7 @@ private final class QuickControlsPanel: NSPanel {
 
     init(contentViewController: NSViewController) {
         super.init(
-            contentRect: NSRect(x: 0, y: 0, width: 320, height: 320),
+            contentRect: NSRect(x: 0, y: 0, width: 356, height: 320),
             styleMask: [.nonactivatingPanel, .borderless],
             backing: .buffered,
             defer: false
@@ -221,7 +221,7 @@ private final class QuickControlsPanel: NSPanel {
     }
 
     private func positionPanel(contentSize: NSSize, anchorRect: NSRect, screenFrame: NSRect?) {
-        let width = max(contentSize.width, 320)
+        let width = max(contentSize.width, 356)
         let height = max(contentSize.height, 120)
 
         var x = anchorRect.midX - width / 2
@@ -249,7 +249,7 @@ private final class QuickControlsPanel: NSPanel {
             let newSize = self.hostingController.view.fittingSize
             let topEdge = self.panel.frame.maxY
             let x = self.panel.frame.origin.x
-            let width = max(newSize.width, 320)
+            let width = max(newSize.width, 356)
             let height = max(newSize.height, 120)
             let screenMinY = self.panel.screen?.frame.minY ?? self.lastScreenFrame.minY
             let y = max(topEdge - height, screenMinY + 8)
