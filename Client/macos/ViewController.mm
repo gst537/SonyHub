@@ -42,7 +42,7 @@
     if (!window) return;
 
     window.contentMinSize = NSMakeSize(360, 500);
-    window.contentMaxSize = NSMakeSize(1200, CGFLOAT_MAX);
+    window.contentMaxSize = NSMakeSize(CGFLOAT_MAX, CGFLOAT_MAX);
     window.styleMask |= NSWindowStyleMaskResizable | NSWindowStyleMaskFullSizeContentView;
     window.titlebarAppearsTransparent = YES;
     window.titleVisibility = NSWindowTitleHidden;

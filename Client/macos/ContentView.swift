@@ -83,9 +83,11 @@ struct ContentView: View {
             }
 
             ConnectButton(model: model)
+                .frame(maxWidth: 440)
                 .padding(.horizontal, 40)
 
             DisconnectedSetupCard(errorMessage: model.errorMessage)
+                .frame(maxWidth: 480)
                 .padding(.horizontal, 40)
             Spacer()
         }

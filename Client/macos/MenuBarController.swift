@@ -89,7 +89,8 @@ private final class QuickControlsPanel: NSPanel {
         )
         self.contentViewController = contentViewController
         isFloatingPanel = true
-        level = .popUpMenu
+        // Sit above Full Screen windows and the revealed menu bar without colliding with NSMenu popups (.popUpMenu).
+        level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 2)
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .transient]
         hidesOnDeactivate = false
         becomesKeyOnlyIfNeeded = false
@@ -136,11 +137,15 @@ private final class QuickControlsPanel: NSPanel {
             },
             quit: { NSApp.terminate(nil) }
         ))
-        if #available(macOS 13.0, *) { hosting.sizingOptions = .preferredContentSize }
         self.hostingController = hosting
         self.panel = QuickControlsPanel(contentViewController: hosting)
 
         super.init()
+        hosting.rootView.onPreferredHeightChange = { [weak self] height in
+            DispatchQueue.main.async {
+                self?.resizeVisiblePanel(toHeight: height)
+            }
+        }
         menu.delegate = self
         menu.autoenablesItems = false
         panel.delegate = self
@@ -190,8 +195,7 @@ private final class QuickControlsPanel: NSPanel {
     private func openPanel(from sender: NSStatusBarButton) {
         refreshMultipointIfIdle()
 
-        hostingController.view.layoutSubtreeIfNeeded()
-        let contentSize = hostingController.view.fittingSize
+        let contentSize = measuredContentSize()
         let buttonWindowRect = sender.convert(sender.bounds, to: nil)
         let screenRect = sender.window?.convertToScreen(buttonWindowRect) ?? .zero
         let targetScreen = sender.window?.screen
@@ -220,17 +224,27 @@ private final class QuickControlsPanel: NSPanel {
         }
     }
 
+    private func measuredContentSize() -> NSSize {
+        hostingController.view.layoutSubtreeIfNeeded()
+        if #available(macOS 13.0, *) {
+            return hostingController.sizeThatFits(in: NSSize(width: 356, height: CGFloat.greatestFiniteMagnitude))
+        }
+        return hostingController.view.fittingSize
+    }
+
     private func positionPanel(contentSize: NSSize, anchorRect: NSRect, screenFrame: NSRect?) {
         let width = max(contentSize.width, 356)
         let height = max(contentSize.height, 120)
 
-        var x = anchorRect.midX - width / 2
-        var y = anchorRect.minY - height - 6
+        let hasAnchor = anchorRect.width > 0 && anchorRect.height > 0
+        var x = hasAnchor ? (anchorRect.midX - width / 2) : ((screenFrame?.midX ?? 0) - width / 2)
+        var y = hasAnchor ? (anchorRect.minY - height - 6) : ((screenFrame?.maxY ?? 600) - 36 - height)
 
         if let screen = screenFrame {
             x = min(max(x, screen.minX + 8), screen.maxX - width - 8)
-            // Keep just below the visible/auto-revealed menu bar while never slipping above the screen edge.
-            let maxTopY = screen.maxY - 28
+            // Keep cleanly below the visible or auto-revealed Full Screen menu bar (including notch displays).
+            let menuBarInset = max(28, NSStatusBar.system.thickness + 4)
+            let maxTopY = hasAnchor ? min(screen.maxY - menuBarInset, anchorRect.minY - 4) : (screen.maxY - menuBarInset)
             if y + height > maxTopY {
                 y = maxTopY - height
             }
@@ -245,15 +259,29 @@ private final class QuickControlsPanel: NSPanel {
         guard panel.isVisible else { return }
         DispatchQueue.main.async { [weak self] in
             guard let self = self, self.panel.isVisible else { return }
-            self.hostingController.view.layoutSubtreeIfNeeded()
-            let newSize = self.hostingController.view.fittingSize
-            let topEdge = self.panel.frame.maxY
-            let x = self.panel.frame.origin.x
-            let width = max(newSize.width, 356)
-            let height = max(newSize.height, 120)
-            let screenMinY = self.panel.screen?.frame.minY ?? self.lastScreenFrame.minY
-            let y = max(topEdge - height, screenMinY + 8)
-            self.panel.setFrame(NSRect(x: x, y: y, width: width, height: height), display: true)
+            let newSize = self.measuredContentSize()
+            self.resizeVisiblePanel(toHeight: newSize.height)
+        }
+    }
+
+    private func resizeVisiblePanel(toHeight rawHeight: CGFloat) {
+        guard panel.isVisible else { return }
+        let height = max(rawHeight, 120)
+        let width: CGFloat = 356
+        let screen = panel.screen?.frame ?? lastScreenFrame
+        let menuBarInset = max(28, NSStatusBar.system.thickness + 4)
+        let maxTopY: CGFloat
+        if !lastAnchorRect.isEmpty && !screen.isEmpty {
+            maxTopY = min(screen.maxY - menuBarInset, lastAnchorRect.minY - 4)
+        } else {
+            maxTopY = panel.frame.maxY
+        }
+        let topEdge = min(panel.frame.maxY > 0 ? panel.frame.maxY : maxTopY, maxTopY)
+        let screenMinY = screen.isEmpty ? 8 : screen.minY + 8
+        let y = max(topEdge - height, screenMinY)
+        let targetFrame = NSRect(x: panel.frame.origin.x, y: y, width: width, height: height)
+        if abs(panel.frame.height - height) > 0.5 || abs(panel.frame.origin.y - y) > 0.5 {
+            panel.setFrame(targetFrame, display: true)
         }
     }
 

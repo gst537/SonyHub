@@ -5,11 +5,27 @@
 
 import SwiftUI
 
+private struct QuickControlsHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+private enum QuickExpandSection: Equatable {
+    case listeningMode
+    case bgmRoom
+    case equalizer
+}
+
 struct QuickControlsView: View {
     let openWindow: () -> Void
     let quit: () -> Void
+    var onPreferredHeightChange: ((CGFloat) -> Void)? = nil
 
     @ObservedObject private var model = HeadphonesModel.shared
+    @ObservedObject private var eqManager = EQPresetManager.shared
+    @State private var expandedSection: QuickExpandSection?
     @AppStorage(AppTheme.storageKey) private var theme = AppTheme.refinedDark
     @Environment(\.colorScheme) private var colorScheme
 
@@ -28,6 +44,17 @@ struct QuickControlsView: View {
         }
         .padding(14)
         .frame(width: 356)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(
+            GeometryReader { geo in
+                Color.clear.preference(key: QuickControlsHeightKey.self, value: geo.size.height)
+            }
+        )
+        .onPreferenceChange(QuickControlsHeightKey.self) { height in
+            if height > 0 {
+                onPreferredHeightChange?(height)
+            }
+        }
         .background(palette.background)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
@@ -35,7 +62,17 @@ struct QuickControlsView: View {
                 .strokeBorder(palette.cardStroke.opacity(0.9), lineWidth: 1)
         )
         .environment(\.appTheme, theme)
-        .animation(.spring(response: 0.32, dampingFraction: 0.82), value: model.mode)
+        .onChange(of: model.connected) { connected in
+            if !connected { expandedSection = nil }
+        }
+        .onChange(of: model.listeningMode) { mode in
+            if mode != .standard && expandedSection == .equalizer {
+                expandedSection = nil
+            }
+            if mode != .bgm && expandedSection == .bgmRoom {
+                expandedSection = nil
+            }
+        }
     }
 
     private var disconnectedContent: some View {
@@ -144,18 +181,22 @@ struct QuickControlsView: View {
                         .foregroundColor(palette.primary)
                 }
                 Spacer()
-                Picker("Listening Mode", selection: Binding(
-                    get: { model.listeningMode },
-                    set: { model.setListeningMode($0) }
-                )) {
-                    ForEach(model.availableListeningModes) { mode in
-                        Text(mode.rawValue).tag(mode)
-                    }
+                dropdownTrigger(
+                    title: model.listeningMode.rawValue,
+                    isExpanded: expandedSection == .listeningMode,
+                    minWidth: 120
+                ) {
+                    toggleSection(.listeningMode)
                 }
-                .pickerStyle(MenuPickerStyle())
-                .labelsHidden()
-                .frame(width: 140)
-                .accentColor(palette.accent)
+            }
+            if expandedSection == .listeningMode {
+                inlineOptionGrid(
+                    items: model.availableListeningModes.map { ($0.rawValue, $0 == model.listeningMode) },
+                    columns: 2
+                ) { index in
+                    model.setListeningMode(model.availableListeningModes[index])
+                    expandedSection = nil
+                }
             }
             if model.listeningMode == .bgm && model.hasBgm {
                 HStack {
@@ -163,86 +204,169 @@ struct QuickControlsView: View {
                         .font(.system(size: 11))
                         .foregroundColor(palette.secondary)
                     Spacer()
-                    Picker("Room", selection: Binding(
-                        get: { model.bgmRoomSize },
-                        set: { model.setBgmRoomSize($0) }
-                    )) {
-                        ForEach(BGMRoomSize.allCases) { room in
-                            Text(room.label).tag(room)
-                        }
+                    dropdownTrigger(
+                        title: model.bgmRoomSize.label,
+                        isExpanded: expandedSection == .bgmRoom,
+                        minWidth: 120
+                    ) {
+                        toggleSection(.bgmRoom)
                     }
-                    .pickerStyle(MenuPickerStyle())
-                    .labelsHidden()
-                    .frame(width: 140)
-                    .accentColor(palette.accent)
+                }
+                if expandedSection == .bgmRoom {
+                    inlineOptionGrid(
+                        items: BGMRoomSize.allCases.map { ($0.label, $0 == model.bgmRoomSize) },
+                        columns: 3
+                    ) { index in
+                        model.setBgmRoomSize(BGMRoomSize.allCases[index])
+                        expandedSection = nil
+                    }
                 }
             }
         }
     }
 
     private var equalizerRow: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Equalizer")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(palette.primary)
-                if model.listeningMode != .standard {
-                    Text("Disabled in \(model.listeningMode.rawValue)")
-                        .font(.system(size: 10.5))
-                        .foregroundColor(palette.secondary)
+        let eqDisabled = model.listeningMode != .standard
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Equalizer")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(palette.primary)
+                    if eqDisabled {
+                        Text("Disabled in \(model.listeningMode.rawValue)")
+                            .font(.system(size: 10.5))
+                            .foregroundColor(palette.secondary)
+                    }
                 }
+                Spacer()
+                dropdownTrigger(
+                    title: currentEqualizerLabel,
+                    isExpanded: expandedSection == .equalizer && !eqDisabled,
+                    minWidth: 110
+                ) {
+                    toggleSection(.equalizer)
+                }
+                .disabled(eqDisabled)
             }
-            Spacer()
-            if model.tenBandEqualizer {
-                Picker("Equalizer", selection: Binding(
-                    get: {
-                        if model.eqPreset == 0x00 { return "Off" }
-                        if let match = EQPresetManager.shared.profiles.first(where: { $0.name == EQPresetManager.shared.activeProfileName }) {
-                            return match.name
-                        }
-                        return "Custom"
-                    },
-                    set: { name in
-                        if name == "Off" {
-                            EQPresetManager.shared.activeProfileName = "Off"
-                            model.setEqualizer(0x00)
-                        } else if let profile = EQPresetManager.shared.profiles.first(where: { $0.name == name }) {
-                            EQPresetManager.shared.applyProfile(profile, to: model)
-                        } else if name == "Custom" {
-                            EQPresetManager.shared.activeProfileName = "Custom"
-                            model.setEqualizer(0xA0)
-                        }
-                    }
-                )) {
-                    Text("Off").tag("Off")
-                    Text("Custom").tag("Custom")
-                    Divider()
-                    ForEach(EQPresetManager.shared.profiles) { profile in
-                        Text(profile.name).tag(profile.name)
-                    }
-                }
-                .pickerStyle(MenuPickerStyle())
-                .labelsHidden()
-                .frame(width: 130)
-                .accentColor(palette.accent)
-                .disabled(model.listeningMode != .standard)
-            } else {
-                Picker("Equalizer", selection: Binding(
-                    get: { model.eqPreset },
-                    set: { model.setEqualizer($0) }
-                )) {
-                    ForEach(EQPresets.fiveBand, id: \.1) { preset in
-                        Text(preset.0).tag(preset.1)
-                    }
-                }
-                .pickerStyle(MenuPickerStyle())
-                .labelsHidden()
-                .frame(width: 120)
-                .accentColor(palette.accent)
-                .disabled(model.listeningMode != .standard)
+            .opacity(eqDisabled ? 0.5 : 1.0)
+
+            if expandedSection == .equalizer && !eqDisabled {
+                equalizerOptionsGrid
             }
         }
-        .opacity(model.listeningMode == .standard ? 1.0 : 0.5)
+    }
+
+    private var currentEqualizerLabel: String {
+        if model.tenBandEqualizer {
+            if model.eqPreset == 0x00 { return "Off" }
+            if let match = eqManager.profiles.first(where: { $0.name == eqManager.activeProfileName }) {
+                return match.name
+            }
+            return "Custom"
+        }
+        return EQPresets.fiveBand.first(where: { $0.1 == model.eqPreset })?.0 ?? "Manual"
+    }
+
+    @ViewBuilder
+    private var equalizerOptionsGrid: some View {
+        if model.tenBandEqualizer {
+            let options: [(String, Bool, () -> Void)] =
+                [("Off", model.eqPreset == 0x00, {
+                    eqManager.activeProfileName = "Off"
+                    model.setEqualizer(0x00)
+                }),
+                 ("Custom", model.eqPreset == 0xA0 && !eqManager.profiles.contains(where: { $0.name == eqManager.activeProfileName }), {
+                    eqManager.activeProfileName = "Custom"
+                    model.setEqualizer(0xA0)
+                })]
+                + eqManager.profiles.map { profile in
+                    (profile.name, model.eqPreset == 0xA0 && eqManager.activeProfileName == profile.name, {
+                        eqManager.applyProfile(profile, to: model)
+                    })
+                }
+            ScrollView {
+                inlineOptionGrid(
+                    items: options.map { ($0.0, $0.1) },
+                    columns: 2
+                ) { index in
+                    options[index].2()
+                    expandedSection = nil
+                }
+            }
+            .frame(maxHeight: options.count > 8 ? 148 : nil)
+        } else {
+            inlineOptionGrid(
+                items: EQPresets.fiveBand.map { ($0.0, model.eqPreset == $0.1) },
+                columns: 2
+            ) { index in
+                model.setEqualizer(EQPresets.fiveBand[index].1)
+                expandedSection = nil
+            }
+        }
+    }
+
+    private func toggleSection(_ section: QuickExpandSection) {
+        expandedSection = expandedSection == section ? nil : section
+    }
+
+    // Inline SwiftUI trigger & grid avoid NSMenu popups that fail in non-activating panels and Full Screen Spaces.
+    @ViewBuilder
+    private func dropdownTrigger(title: String, isExpanded: Bool, minWidth: CGFloat, action: @escaping () -> Void) -> some View {
+        let label = HStack(spacing: 6) {
+            Text(title)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundColor(palette.primary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: 2)
+            Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                .font(.system(size: 9.5, weight: .semibold))
+                .foregroundColor(palette.secondary)
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .frame(minWidth: minWidth, maxWidth: 145, alignment: .leading)
+
+        if theme.isSignature {
+            Button(action: action) {
+                label
+                    .background(palette.raised, in: Capsule())
+                    .overlay(Capsule().strokeBorder(isExpanded ? palette.accent : palette.cardStroke, lineWidth: 1))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(PlainButtonStyle())
+        } else {
+            let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
+            Button(action: action) {
+                label
+                    .background(palette.raised, in: shape)
+                    .overlay(shape.strokeBorder(isExpanded ? palette.accent : palette.cardStroke, lineWidth: 1))
+                    .contentShape(shape)
+            }
+            .buttonStyle(PlainButtonStyle())
+        }
+    }
+
+    private func inlineOptionGrid(items: [(String, Bool)], columns: Int, onSelect: @escaping (Int) -> Void) -> some View {
+        let gridColumns = Array(repeating: GridItem(.flexible(), spacing: 6), count: columns)
+        return LazyVGrid(columns: gridColumns, spacing: 6) {
+            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                Button(action: { onSelect(index) }) {
+                    Text(item.0)
+                        .font(.system(size: 11.5, weight: item.1 ? .semibold : .medium))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 6)
+                        .frame(maxWidth: .infinity)
+                        .selectable(item.1, filledWhenIdle: true)
+                }
+                .buttonStyle(PlainButtonStyle())
+            }
+        }
+        .padding(.top, 2)
+        .padding(.horizontal, 1)
     }
 
     private var playbackRow: some View {
