@@ -12,6 +12,7 @@ struct ContentView: View {
     @StateObject private var eqManager = EQPresetManager.shared
     @StateObject private var launchManager = LaunchAtLoginManager.shared
     @StateObject private var colorManager = HeadphoneColorwayManager.shared
+    @StateObject private var updater = AppUpdateChecker()
     @State private var showAbout = false
     @State private var showingSavePresetAlert = false
     @State private var newPresetName = ""
@@ -82,6 +83,9 @@ struct ContentView: View {
             }
 
             ConnectButton(model: model)
+                .padding(.horizontal, 40)
+
+            DisconnectedSetupCard(errorMessage: model.errorMessage)
                 .padding(.horizontal, 40)
             Spacer()
         }
@@ -916,6 +920,14 @@ struct ContentView: View {
                 }
             }
             Divider().background(palette.cardStroke).padding(.vertical, 10)
+            HStack {
+                Text("Version \(AppUpdateChecker.currentVersion)")
+                    .font(.system(size: 11))
+                    .foregroundColor(palette.secondary)
+                Spacer()
+                updateControl
+            }
+            .padding(.bottom, 8)
             HStack(spacing: 8) {
                 if let appIcon = NSApp.applicationIconImage {
                     Image(nsImage: appIcon)
@@ -931,6 +943,35 @@ struct ContentView: View {
         .padding(18)
         .frame(width: 290)
         .background(palette.card)
+    }
+
+    @ViewBuilder
+    private var updateControl: some View {
+        switch updater.status {
+        case .idle:
+            Button("Check for updates") { updater.checkForUpdates() }
+                .buttonStyle(PlainButtonStyle())
+                .font(.system(size: 11, weight: .medium))
+                .foregroundColor(palette.accentText)
+        case .checking:
+            Text("Checking…")
+                .font(.system(size: 11))
+                .foregroundColor(palette.secondary)
+        case .upToDate:
+            Text("Up to date")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundColor(palette.secondary)
+        case .available(let version, let url):
+            Button("Update v\(version) ↗") { NSWorkspace.shared.open(url) }
+                .buttonStyle(PlainButtonStyle())
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(palette.accentText)
+        case .failed:
+            Button("Retry check") { updater.checkForUpdates() }
+                .buttonStyle(PlainButtonStyle())
+                .font(.system(size: 11, weight: .medium))
+                .foregroundColor(palette.secondary)
+        }
     }
 
     private func themeOption(_ option: AppTheme) -> some View {
@@ -1530,6 +1571,80 @@ struct ConnectButton: View {
         }
         .buttonStyle(PlainButtonStyle())
         .disabled(model.connecting)
+    }
+}
+
+struct BluetoothHelpLinks: View {
+    var errorMessage: String?
+
+    @Environment(\.appTheme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let palette = theme.palette(colorScheme)
+        let showPrivacy = Self.looksLikePermissionIssue(errorMessage)
+        HStack(spacing: 12) {
+            Button(action: SystemSettingsLinks.openBluetoothSettings) {
+                Label("Bluetooth Settings", systemImage: "gearshape")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(palette.secondary)
+            }
+            if showPrivacy {
+                Button(action: SystemSettingsLinks.openBluetoothPrivacy) {
+                    Label("Bluetooth Privacy", systemImage: "hand.raised")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(palette.accentText)
+                }
+            }
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+
+    static func looksLikePermissionIssue(_ error: String?) -> Bool {
+        guard let lower = error?.lowercased() else { return false }
+        return lower.contains("permission") || lower.contains("denied") || lower.contains("privacy") || lower.contains("not authorized")
+    }
+}
+
+struct DisconnectedSetupCard: View {
+    var errorMessage: String?
+
+    @Environment(\.appTheme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
+
+    private static let tips: [(String, String)] = [
+        ("dot.radiowaves.left.and.right", "Pair headphones in macOS Bluetooth Settings first."),
+        ("iphone.slash", "Close Sony Sound Connect on your phone if busy."),
+        ("keyboard", "Cycle ANC anytime with Control-Option-Command-A.")
+    ]
+
+    var body: some View {
+        let palette = theme.palette(colorScheme)
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(Self.tips, id: \.1) { symbol, text in
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: symbol)
+                        .font(.system(size: 11))
+                        .foregroundColor(palette.accentText)
+                        .frame(width: 14, alignment: .center)
+                        .padding(.top, 1)
+                    Text(text)
+                        .font(.system(size: 11.5))
+                        .foregroundColor(palette.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Divider().background(palette.cardStroke)
+            BluetoothHelpLinks(errorMessage: errorMessage)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(palette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(palette.cardStroke, lineWidth: 1)
+        )
     }
 }
 

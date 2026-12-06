@@ -52,6 +52,7 @@ struct QuickControlsView: View {
                 .foregroundColor(palette.secondary)
             errorText
             ConnectButton(model: model)
+            BluetoothHelpLinks(errorMessage: model.errorMessage)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 6)

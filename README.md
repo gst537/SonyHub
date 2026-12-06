@@ -10,6 +10,7 @@
 </p>
 
 <p>
+  <a href="https://gst537.github.io/SonyHub/">Download Page</a> &nbsp;&middot;&nbsp;
   <a href="#install">Install</a> &nbsp;&middot;&nbsp;
   <a href="#features">Features</a> &nbsp;&middot;&nbsp;
   <a href="#supported-models">Supported Models</a> &nbsp;&middot;&nbsp;
@@ -35,7 +36,21 @@ Sony Hub brings Sony Sound Connect hardware controls natively to macOS 12+ with 
 
 ## Install
 
-### One-command install
+### Homebrew (Recommended)
+
+Skips macOS Gatekeeper quarantine prompts cleanly and supports `brew upgrade`:
+
+```bash
+brew install --cask gst537/tap/sony-hub
+```
+
+### Download DMG (Drag &amp; Drop)
+
+Download the latest Universal `.dmg` from **[GitHub Releases](https://github.com/gst537/SonyHub/releases/latest)** (or the [Sony Hub landing page](https://gst537.github.io/SonyHub/)) and drag `Sony Hub.app` into **Applications**.
+
+> **First launch (free ad-hoc build):** Since Sony Hub is free open-source software without a paid Apple Developer ID certificate yet, macOS may ask for confirmation on your first DMG launch. Open **System Settings &rarr; Privacy &amp; Security**, scroll down, and click **Open Anyway**.
+
+### One-command script
 
 Installs the latest release to `/Applications/Sony Hub.app` (or compiles locally from source if Xcode Command Line Tools are available):
 

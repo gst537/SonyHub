@@ -804,3 +804,82 @@ struct AcousticBridgeMark: View {
         }
     }
 }
+
+/// Opens macOS System Settings panes relevant to pairing or Bluetooth permissions.
+enum SystemSettingsLinks {
+    static func openBluetoothSettings() {
+        openURL("x-apple.systempreferences:com.apple.BluetoothSettings")
+    }
+
+    static func openBluetoothPrivacy() {
+        openURL("x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth")
+    }
+
+    private static func openURL(_ string: String) {
+        guard let url = URL(string: string) else { return }
+        NSWorkspace.shared.open(url)
+    }
+}
+
+/// Checks GitHub Releases only when manually triggered by the user in About/Settings.
+@MainActor
+final class AppUpdateChecker: ObservableObject {
+    enum Status: Equatable {
+        case idle
+        case checking
+        case upToDate(String)
+        case available(version: String, url: URL)
+        case failed
+    }
+
+    @Published private(set) var status: Status = .idle
+
+    nonisolated static var currentVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
+    }
+
+    func checkForUpdates() {
+        guard status != .checking,
+              let apiURL = URL(string: "https://api.github.com/repos/gst537/SonyHub/releases/latest") else { return }
+        status = .checking
+        var request = URLRequest(url: apiURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
+            let nextStatus = Self.parseResponse(data: data, response: response, error: error)
+            DispatchQueue.main.async {
+                self?.status = nextStatus
+            }
+        }.resume()
+    }
+
+    nonisolated private static func parseResponse(data: Data?, response: URLResponse?, error: Error?) -> Status {
+        guard error == nil,
+              let http = response as? HTTPURLResponse,
+              (200...299).contains(http.statusCode),
+              let data = data,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let tag = json["tag_name"] as? String else {
+            return .failed
+        }
+        let remote = tag.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
+        let local = currentVersion.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
+        if isVersion(remote, newerThan: local),
+           let urlString = json["html_url"] as? String,
+           let releaseURL = URL(string: urlString) {
+            return .available(version: remote, url: releaseURL)
+        }
+        return .upToDate(local)
+    }
+
+    nonisolated private static func isVersion(_ lhs: String, newerThan rhs: String) -> Bool {
+        let a = lhs.split(separator: ".").map { Int($0) ?? 0 }
+        let b = rhs.split(separator: ".").map { Int($0) ?? 0 }
+        let count = max(a.count, b.count)
+        for i in 0..<count {
+            let av = i < a.count ? a[i] : 0
+            let bv = i < b.count ? b[i] : 0
+            if av != bv { return av > bv }
+        }
+        return false
+    }
+}

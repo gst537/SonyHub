@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sony Hub — Native macOS controller for Sony headphones</title>
+    <meta name="description" content="Open-source native SwiftUI menu bar app for Sony WH-1000XM, ULT Wear, WF earbuds, and LinkBuds on macOS 12+." />
+    <link rel="icon" type="image/png" href="app-icon.png" />
+    <style>
+      :root {
+        --bg: #141415;
+        --surface: #19191b;
+        --raised: #232325;
+        --border: rgba(255, 255, 255, 0.08);
+        --border-strong: rgba(255, 255, 255, 0.14);
+        --text: #ededed;
+        --text-secondary: #a1a1a6;
+        --text-muted: #8e8e93;
+        --accent: #38bdf8;
+        --primary-fill: #2563eb;
+        --primary-fill-hover: #1d4ed8;
+        --on-primary: #ffffff;
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --font-sans: "SF Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        --font-mono: ui-monospace, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html, body {
+        overflow-x: clip;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* Header */
+      header {
+        border-bottom: 1px solid var(--border);
+        background: var(--bg);
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 68px;
+        gap: 24px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .brand img {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      .nav-links a {
+        padding: 6px 8px;
+        border-radius: var(--radius-sm);
+      }
+
+      .nav-links a:hover {
+        color: var(--text);
+      }
+
+      /* Hero */
+      .hero {
+        padding: 56px 0 64px;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 48px;
+        align-items: center;
+      }
+
+      .hero-grid > * {
+        min-width: 0;
+      }
+
+      .hero-copy h1 {
+        font-size: clamp(32px, 4vw, 46px);
+        line-height: 1.1;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        margin-bottom: 16px;
+      }
+
+      .hero-copy p {
+        font-size: 17px;
+        color: var(--text-secondary);
+        max-width: 52ch;
+        margin-bottom: 28px;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-family: var(--font-sans);
+        font-size: 15px;
+        font-weight: 500;
+        padding: 12px 20px;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: background-color 150ms ease, border-color 150ms ease;
+      }
+
+      .btn-primary {
+        background: var(--primary-fill);
+        color: var(--on-primary);
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-fill-hover);
+      }
+
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+
+      .btn-secondary:hover {
+        background: var(--raised);
+      }
+
+      .brew-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 12px 16px;
+        width: 100%;
+        max-width: 520px;
+        min-width: 0;
+      }
+
+      .brew-code {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--text);
+        min-width: 0;
+        flex: 1;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      .copy-btn {
+        background: var(--raised);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 500;
+        padding: 8px 14px;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 150ms ease;
+      }
+
+      .copy-btn:hover {
+        background: #2c2c30;
+      }
+
+      .meta-note {
+        margin-top: 14px;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .hero-media {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+
+      .hero-media video {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Sections */
+      section {
+        padding: 56px 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .section-head {
+        max-width: 64ch;
+        margin-bottom: 32px;
+      }
+
+      .section-head h2 {
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin-bottom: 10px;
+      }
+
+      .section-head p {
+        color: var(--text-secondary);
+        font-size: 16px;
+      }
+
+      /* First-launch steps */
+      .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .step-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 24px;
+      }
+
+      .step-num {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--accent);
+        margin-bottom: 10px;
+      }
+
+      .step-card h3 {
+        font-size: 17px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .step-card p {
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      /* Features */
+      .feature-list {
+        display: flex;
+        flex-direction: column;
+        gap: 48px;
+      }
+
+      .feature-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+        gap: 40px;
+        align-items: center;
+      }
+
+      .feature-row.reverse .feature-visual {
+        order: -1;
+      }
+
+      .feature-copy h3 {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        margin-bottom: 10px;
+      }
+
+      .feature-copy p {
+        font-size: 15px;
+        color: var(--text-secondary);
+        margin-bottom: 12px;
+      }
+
+      .feature-visual {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 16px;
+      }
+
+      .feature-visual img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: var(--radius-sm);
+      }
+
+      /* Supported Models */
+      .models-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .search-input {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        padding: 10px 14px;
+        font-family: var(--font-sans);
+        font-size: 14px;
+        width: 280px;
+        max-width: 100%;
+      }
+
+      .search-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .filter-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tab-btn {
+        background: var(--surface);
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 9px 14px;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .tab-btn[aria-pressed="true"] {
+        background: var(--primary-fill);
+        color: var(--on-primary);
+        border-color: transparent;
+      }
+
+      .models-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .model-item {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 14px 16px;
+      }
+
+      .model-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+
+      .model-meta {
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      /* Footer */
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 36px 0 48px;
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+      }
+
+      .footer-links a:hover {
+        color: var(--text);
+      }
+
+      @media (max-width: 900px) {
+        .hero-grid,
+        .feature-row,
+        .steps-grid {
+          grid-template-columns: 1fr;
+        }
+        .feature-row.reverse .feature-visual {
+          order: 0;
+        }
+        .models-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 600px) {
+        .nav-links {
+          display: none;
+        }
+        .models-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container nav">
+        <a class="brand" href="#">
+          <img src="app-icon.png" alt="Sony Hub icon" width="28" height="28" />
+          <span>Sony Hub</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#first-launch">First launch</a>
+          <a href="#features">Features</a>
+          <a href="#compatibility">Supported models</a>
+          <a href="https://github.com/gst537/SonyHub">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" style="border-top: none;">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <h1>Native macOS controls for Sony headphones</h1>
+            <p>
+              Switch Noise Canceling, tune the 10-band hardware EQ, pick Sony Listening Modes, and move multipoint playback to your Mac without touching your phone.
+            </p>
+            <div class="actions">
+              <a
+                id="dmgDownloadBtn"
+                class="btn btn-primary"
+                href="https://github.com/gst537/SonyHub/releases/download/v1.2.0/Sony-Hub-v1.2.0-macOS-Universal.dmg"
+              >
+                Download DMG (macOS 12+)
+              </a>
+              <a class="btn btn-secondary" href="https://github.com/gst537/SonyHub">
+                View source on GitHub
+              </a>
+            </div>
+            <div class="brew-box">
+              <code id="brewCmd" class="brew-code">brew install --cask gst537/tap/sony-hub</code>
+              <button id="copyBrewBtn" class="copy-btn" type="button">Copy</button>
+            </div>
+            <p class="meta-note">
+              Free open-source MIT software. Apple Silicon and Intel Universal binary with zero background network calls.
+            </p>
+          </div>
+          <div class="hero-media">
+            <video autoplay loop muted playsinline controls poster="hero-studio-graphite.png" width="1920" height="1080">
+              <source src="demo.mp4#t=2.6" type="video/mp4" />
+            </video>
+          </div>
+        </div>
+      </section>
+
+      <section id="first-launch">
+        <div class="container">
+          <div class="section-head">
+            <h2>First launch on macOS</h2>
+            <p>
+              Sony Hub is free open-source software without a paid Apple Developer ID certificate yet, so macOS will verify once before opening a DMG download.
+            </p>
+          </div>
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="step-num">Step 1</div>
+              <h3>Install via DMG or Homebrew</h3>
+              <p>
+                Open the downloaded DMG and drag Sony Hub into Applications, or run the Homebrew command above to install without a quarantine prompt.
+              </p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">Step 2</div>
+              <h3>Approve once in System Settings</h3>
+              <p>
+                If macOS stops the first DMG launch, open System Settings, choose Privacy &amp; Security, scroll down, and click Open Anyway next to Sony Hub.
+              </p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">Step 3</div>
+              <h3>Pair and close phone Sound Connect</h3>
+              <p>
+                Connect your headphones in macOS Bluetooth Settings. Sony firmware only allows one control app at a time, so force-close Sound Connect on your phone if busy.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features">
+        <div class="container">
+          <div class="section-head">
+            <h2>Built cleanly with SwiftUI and C++</h2>
+            <p>
+              Speaks Sony's Bluetooth RFCOMM protocol natively inside macOS with no Electron runtime and no phone bridge.
+            </p>
+          </div>
+          <div class="feature-list">
+            <div class="feature-row">
+              <div class="feature-copy">
+                <h3>Connection Notch HUD</h3>
+                <p>
+                  Docks gently below your MacBook notch when headphones connect, showing battery and codec telemetry at a glance and expanding on hover for Noise Canceling toggles.
+                </p>
+              </div>
+              <div class="feature-visual">
+                <img src="feature-hud-notch.png" alt="Compact and expanded Sony Hub Notch HUD states" />
+              </div>
+            </div>
+
+            <div class="feature-row reverse">
+              <div class="feature-copy">
+                <h3>10-Band &amp; 5-Band Hardware EQ</h3>
+                <p>
+                  Curves write straight into headphone flash memory, keeping your Clear Bass and frequency profile intact even after switching back to your phone.
+                </p>
+              </div>
+              <div class="feature-visual">
+                <img src="feature-10band-eq.png" alt="Sony Hub 10-band graphic equalizer and Quick Controls" />
+              </div>
+            </div>
+
+            <div class="feature-row">
+              <div class="feature-copy">
+                <h3>Full Screen-safe Menu Bar Panel</h3>
+                <p>
+                  Switch ANC modes, Listening Mode (Standard, Background Music, Cinema), and active multipoint audio routing over any Full Screen app or Space, plus Option-click for instant ANC cycling.
+                </p>
+              </div>
+              <div class="feature-visual">
+                <img src="feature-quick-controls.png" alt="Sony Hub Menu Bar Quick Controls floating panel" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="compatibility">
+        <div class="container">
+          <div class="section-head">
+            <h2>Supported Sony models</h2>
+            <p>
+              Capabilities (10-band vs 5-band EQ, Listening Modes, Multipoint) adapt dynamically from your headphone firmware handshake.
+            </p>
+          </div>
+          <div class="models-toolbar">
+            <input id="modelSearch" class="search-input" type="search" placeholder="Search model, e.g. WH-1000XM6 or LinkBuds" aria-label="Search supported Sony models" />
+            <div class="filter-tabs" role="group" aria-label="Model categories">
+              <button class="tab-btn" type="button" data-filter="all" aria-pressed="true">All (24)</button>
+              <button class="tab-btn" type="button" data-filter="wh" aria-pressed="false">Over-Ear</button>
+              <button class="tab-btn" type="button" data-filter="wf" aria-pressed="false">True Wireless</button>
+              <button class="tab-btn" type="button" data-filter="linkbuds" aria-pressed="false">LinkBuds</button>
+            </div>
+          </div>
+          <div id="modelsGrid" class="models-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <p>Sony Hub — Open source under MIT. Not affiliated with Sony.</p>
+        <div class="footer-links">
+          <a href="https://github.com/gst537/SonyHub/releases">Releases</a>
+          <a href="https://github.com/gst537/SonyHub#keyboard-shortcuts">Shortcuts</a>
+          <a href="https://github.com/gst537/SonyHub/issues">Report an issue</a>
+          <a href="https://github.com/gst537/SonyHub/blob/main/LICENSE">MIT License</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const models = [
+        { name: "WH-1000XM6", cat: "wh", info: "V2 · 10-band EQ · Listening Modes · 6 finishes" },
+        { name: "WH-1000XM5", cat: "wh", info: "V2 · 5/10-band · Multipoint · 4 finishes" },
+        { name: "WH-1000XM4", cat: "wh", info: "V2 · 5-band EQ · Multipoint · 3 finishes" },
+        { name: "WH-1000XM4C", cat: "wh", info: "V2 · 5-band EQ · Multipoint · 3 finishes" },
+        { name: "WH-1000XM3", cat: "wh", info: "V1 · 5-band EQ · Ambient Sound · 2 finishes" },
+        { name: "WH-1000XM2", cat: "wh", info: "V1 · 5-band EQ · Ambient Sound · 2 finishes" },
+        { name: "WH-CH730N", cat: "wh", info: "V2 · EQ · Ambient Control · 5 finishes" },
+        { name: "WH-CH720N", cat: "wh", info: "V2 · EQ · Multipoint · 4 finishes" },
+        { name: "WH-CH530", cat: "wh", info: "V2 · EQ · Multipoint · 6 finishes" },
+        { name: "WH-CH520", cat: "wh", info: "V2 · EQ · Multipoint · 6 finishes" },
+        { name: "WH-ULT900N", cat: "wh", info: "ULT WEAR · V2 · Clear Bass · 3 finishes" },
+        { name: "WH-XB910N", cat: "wh", info: "V2 · Extra Bass EQ · 2 finishes" },
+        { name: "WH-XB900N", cat: "wh", info: "V1 · 5-band EQ · 2 finishes" },
+        { name: "MDR-XB950BT", cat: "wh", info: "V1 · 5-band EQ · 2 finishes" },
+        { name: "WF-1000XM6", cat: "wf", info: "V2 · Dual Battery + Case · 2 finishes" },
+        { name: "WF-1000XM5", cat: "wf", info: "V2 · Dual Battery + Case · 3 finishes" },
+        { name: "WF-1000XM4", cat: "wf", info: "V2 · Dual Battery + Case · 2 finishes" },
+        { name: "WF-C710N", cat: "wf", info: "V2 · Dual Battery + Case · 4 finishes" },
+        { name: "WF-C700N", cat: "wf", info: "V2 · Dual Battery + Case · 4 finishes" },
+        { name: "LinkBuds", cat: "linkbuds", info: "V2 · Single-point · 2 finishes" },
+        { name: "LinkBuds S", cat: "linkbuds", info: "V2 · Dual Battery + Case · 4 finishes" },
+        { name: "LinkBuds Open", cat: "linkbuds", info: "V2 · Dual Battery + Case · 2 finishes" },
+        { name: "LinkBuds Fit", cat: "linkbuds", info: "V2 · Dual Battery + Case · 4 finishes" },
+        { name: "LinkBuds Clip", cat: "linkbuds", info: "V2 · Dual Battery + Case · 4 finishes" }
+      ];
+
+      let activeFilter = "all";
+      const grid = document.getElementById("modelsGrid");
+      const searchInput = document.getElementById("modelSearch");
+
+      function renderModels() {
+        const query = searchInput.value.trim().toLowerCase();
+        const filtered = models.filter((m) => {
+          const matchesCat = activeFilter === "all" || m.cat === activeFilter;
+          const matchesText = !query || m.name.toLowerCase().includes(query) || m.info.toLowerCase().includes(query);
+          return matchesCat && matchesText;
+        });
+
+        grid.replaceChildren();
+        filtered.forEach((m) => {
+          const card = document.createElement("div");
+          card.className = "model-item";
+          const title = document.createElement("div");
+          title.className = "model-name";
+          title.textContent = m.name;
+          const meta = document.createElement("div");
+          meta.className = "model-meta";
+          meta.textContent = m.info;
+          card.append(title, meta);
+          grid.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          renderModels();
+        });
+      });
+
+      searchInput.addEventListener("input", renderModels);
+      renderModels();
+
+      const copyBtn = document.getElementById("copyBrewBtn");
+      const brewCmd = document.getElementById("brewCmd").textContent;
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(brewCmd);
+          copyBtn.textContent = "Copied";
+          setTimeout(() => { copyBtn.textContent = "Copy"; }, 1800);
+        } catch (_) {
+          copyBtn.textContent = "Copy";
+        }
+      });
+
+      // Keep DMG download link pointing to the latest published DMG release when available.
+      fetch("https://api.github.com/repos/gst537/SonyHub/releases/latest")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((release) => {
+          if (!release || !Array.isArray(release.assets)) return;
+          const dmg = release.assets.find((a) => typeof a.name === "string" && a.name.endsWith(".dmg"));
+          if (dmg && dmg.browser_download_url) {
+            document.getElementById("dmgDownloadBtn").href = dmg.browser_download_url;
+          }
+        })
+        .catch(() => {});
+    </script>
+  </body>
+</html>

@@ -55,9 +55,14 @@ jobs:
           codesign --force --deep --sign - "build/Release/Sony Hub.app"
           lipo -info "build/Release/Sony Hub.app/Contents/MacOS/SonyHeadphonesClient"
           ditto -c -k --sequesterRsrc --keepParent "build/Release/Sony Hub.app" "dist/Sony-Hub-${TAG}-macOS-Universal.zip"
+          mkdir -p dist/dmg_stage
+          cp -R "build/Release/Sony Hub.app" "dist/dmg_stage/"
+          ln -s /Applications "dist/dmg_stage/Applications"
+          hdiutil create -volname "Sony Hub" -srcfolder dist/dmg_stage -ov -format UDZO "dist/Sony-Hub-${TAG}-macOS-Universal.dmg"
+          shasum -a 256 "dist/Sony-Hub-${TAG}-macOS-Universal.zip" "dist/Sony-Hub-${TAG}-macOS-Universal.dmg"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "dist/Sony-Hub-${TAG}-macOS-Universal.zip" --clobber
+            gh release upload "$TAG" "dist/Sony-Hub-${TAG}-macOS-Universal.zip" "dist/Sony-Hub-${TAG}-macOS-Universal.dmg" --clobber
           else
-            gh release create "$TAG" "dist/Sony-Hub-${TAG}-macOS-Universal.zip" --title "Sony Hub $TAG" --generate-notes
+            gh release create "$TAG" "dist/Sony-Hub-${TAG}-macOS-Universal.zip" "dist/Sony-Hub-${TAG}-macOS-Universal.dmg" --title "Sony Hub $TAG" --generate-notes
           fi
 
