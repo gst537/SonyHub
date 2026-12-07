@@ -439,10 +439,51 @@
         color: var(--text);
       }
 
+      .legal-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .legal-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 24px;
+      }
+
+      .legal-card h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .legal-card p,
+      .legal-card li {
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      .legal-card ul {
+        list-style: disc;
+        padding-left: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .legal-card a {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
       @media (max-width: 900px) {
         .hero-grid,
         .feature-row,
-        .steps-grid {
+        .steps-grid,
+        .legal-grid {
           grid-template-columns: 1fr;
         }
         .feature-row.reverse .feature-visual {
@@ -623,12 +664,62 @@
           <div id="modelsGrid" class="models-grid"></div>
         </div>
       </section>
+
+      <section id="legal">
+        <div class="container">
+          <div class="section-head">
+            <h2>Privacy Policy &amp; Terms of Service</h2>
+            <p>
+              Effective December 2026. Sony Hub runs locally on your Mac with zero telemetry or accounts.
+            </p>
+          </div>
+          <div class="legal-grid">
+            <article id="privacy" class="legal-card">
+              <h3>Privacy Policy</h3>
+              <p>
+                Sony Hub does not collect analytics, telemetry, crash logs, tracking identifiers, or personal accounts.
+              </p>
+              <ul>
+                <li>
+                  <strong>Local Bluetooth control:</strong> ANC, equalizer curves, listening modes, battery status, and multipoint routing communicate directly over macOS Classic Bluetooth with your paired Sony device.
+                </li>
+                <li>
+                  <strong>On-device storage only:</strong> App preferences, saved 10-band EQ presets, colorway choices, and connection banner settings stay locally on your Mac in <code>UserDefaults</code>.
+                </li>
+                <li>
+                  <strong>Optional network requests:</strong> The app makes no automatic background connections. Clicking <em>Check for Updates</em> in <em>About</em> queries GitHub's public Releases API (<code>api.github.com</code>) for the latest version tag. This page is hosted statically on GitHub Pages.
+                </li>
+              </ul>
+            </article>
+
+            <article id="terms" class="legal-card">
+              <h3>Terms of Service</h3>
+              <p>
+                Sony Hub is free, open-source software maintained independently for macOS users.
+              </p>
+              <ul>
+                <li>
+                  <strong>License:</strong> Source code and releases are licensed under the <a href="https://github.com/gst537/SonyHub/blob/main/LICENSE">MIT License</a>.
+                </li>
+                <li>
+                  <strong>No warranty:</strong> Software is provided "as is" without warranty of any kind. You may inspect the full source code and build from source at any time.
+                </li>
+                <li>
+                  <strong>Trademarks &amp; contact:</strong> Sony Hub is not affiliated with or endorsed by Sony Corporation. Questions, bug reports, or legal/contact inquiries can be submitted via <a href="https://github.com/gst537/SonyHub/issues">GitHub Issues</a>.
+                </li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer>
       <div class="container footer-inner">
-        <p>Sony Hub — Open source under MIT. Not affiliated with Sony.</p>
+        <p>Sony Hub - Open source under MIT. Not affiliated with Sony.</p>
         <div class="footer-links">
+          <a href="#privacy">Privacy Policy</a>
+          <a href="#terms">Terms of Service</a>
           <a href="https://github.com/gst537/SonyHub/releases">Releases</a>
           <a href="https://github.com/gst537/SonyHub#keyboard-shortcuts">Shortcuts</a>
           <a href="https://github.com/gst537/SonyHub/issues">Report an issue</a>
