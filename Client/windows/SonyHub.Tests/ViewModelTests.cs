@@ -27,6 +27,8 @@ internal sealed class FakeBridge : ISonyHubBridge
     public List<bool> SentSpeakToChats { get; } = new();
     public Action<bool, string?>? DeferredEqCompletion { get; set; }
     public bool DeferEqCompletion { get; set; }
+    public Action? DeferredModeCompletion { get; set; }
+    public bool DeferModeCompletion { get; set; }
 
     public DeviceStateSnapshot GetState() => State;
     public IReadOnlyList<DeviceEntry> GetDevices() => Array.Empty<DeviceEntry>();
@@ -67,8 +69,18 @@ internal sealed class FakeBridge : ISonyHubBridge
     public void ApplyMode(AmbientMode mode, int level, bool focusVoice, Action<bool, string?> completion)
     {
         SentModes.Add((mode, level, focusVoice));
-        State = State with { Mode = mode, AmbientLevel = level, FocusOnVoice = focusVoice };
-        completion(true, null);
+        void Land()
+        {
+            State = State with { Mode = mode, AmbientLevel = level, FocusOnVoice = focusVoice };
+            completion(true, null);
+        }
+        if (DeferModeCompletion)
+        {
+            // The device has not taken the change yet, so polls keep reporting the old state.
+            DeferredModeCompletion = Land;
+            return;
+        }
+        Land();
     }
 
     public void SetEqPreset(int preset, Action<bool, string?> completion) => completion(true, null);
@@ -178,9 +190,56 @@ public class ViewModelTests
 
         bridge.IsConnected = false;
         vm.OnWatchdogTick();
+        vm.OnWatchdogTick();
 
         Assert.False(vm.Connected);
         Assert.Contains("Sony Sound Connect", vm.ErrorMessage);
+    }
+
+    [Fact]
+    public void Watchdog_ToleratesTheBriefDropOfABridgeReconnect()
+    {
+        var bridge = new FakeBridge();
+        var vm = new HeadphonesViewModel(bridge, new InlineDispatcher(), new MemorySettingsStore(), enableTimers: false);
+        vm.ConnectPreferred();
+
+        bridge.IsConnected = false; // bridge is mid reconnect-and-retry
+        vm.OnWatchdogTick();
+        Assert.True(vm.Connected);
+
+        bridge.IsConnected = true; // reconnect finished; the miss count starts over
+        vm.OnWatchdogTick();
+        bridge.IsConnected = false;
+        vm.OnWatchdogTick();
+        Assert.True(vm.Connected);
+
+        vm.OnWatchdogTick(); // second miss in a row: really gone
+        Assert.False(vm.Connected);
+        Assert.Equal("Headphones disconnected.", vm.ErrorMessage);
+    }
+
+    [Fact]
+    public void DynamicPoll_DoesNotRevertAModeChangeStillInFlight()
+    {
+        var bridge = new FakeBridge();
+        var vm = new HeadphonesViewModel(bridge, new InlineDispatcher(), new MemorySettingsStore(), enableTimers: false);
+        vm.ConnectPreferred();
+        bridge.State = bridge.State with { Mode = AmbientMode.NoiseCanceling, AmbientLevel = 0 };
+        vm.SyncFromBridge();
+
+        bridge.DeferModeCompletion = true;
+        vm.SetMode(AmbientMode.AmbientSound);
+        vm.OnDynamicTick(); // stale poll: the device still reports Noise Canceling
+
+        Assert.Equal(AmbientMode.AmbientSound, vm.Mode);
+
+        bridge.DeferModeCompletion = false;
+        bridge.DeferredModeCompletion!();
+        Assert.Equal(AmbientMode.AmbientSound, vm.Mode);
+
+        bridge.State = bridge.State with { Mode = AmbientMode.Off }; // changed on the headphones' own button
+        vm.OnDynamicTick();
+        Assert.Equal(AmbientMode.Off, vm.Mode);
     }
 
     [Fact]

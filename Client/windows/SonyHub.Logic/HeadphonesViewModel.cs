@@ -15,6 +15,14 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
 
     private bool _pushInFlight;
     private (AmbientMode Mode, int Level, bool FocusVoice)? _pendingPush;
+    // A poll answered before the push reached the device still carries the old mode; adopting it would snap
+    // the UI back and make a quick level drag read the wrong mode.
+    private bool AmbientPushOutstanding => _pushInFlight || _pendingPush is not null;
+
+    // The bridge drops the link for a moment while it reconnects and retries a command, so one missed watchdog
+    // check is not yet a disconnect.
+    private const int WatchdogMissesBeforeDisconnect = 2;
+    private int _watchdogMisses;
     private bool _eqInFlight;
     private (int ClearBass, int[] Bands)? _pendingEq;
     private bool _listeningModeInFlight;
@@ -851,7 +859,7 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
         _dynamicTimer = null;
     }
 
-    private void OnDynamicTick()
+    public void OnDynamicTick()
     {
         if (!Connected || !IsUiVisible) return;
         _dynamicTick++;
@@ -870,8 +878,11 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
         _bridge.RefreshDynamic(() => _dispatcher.Post(() =>
         {
             var st = _bridge.GetState();
-            Mode = st.Mode;
-            if (st.AmbientLevel > 0) AmbientLevel = st.AmbientLevel;
+            if (!AmbientPushOutstanding)
+            {
+                Mode = st.Mode;
+                if (st.AmbientLevel > 0) AmbientLevel = st.AmbientLevel;
+            }
             SyncBatteryFromSnapshot(st);
         }));
     }
@@ -879,6 +890,7 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
     private void StartWatchdog()
     {
         StopWatchdog();
+        _watchdogMisses = 0;
         if (!_enableTimers) return;
         _watchdogTimer = new Timer(_ => _dispatcher.Post(OnWatchdogTick), null, 3000, 3000);
     }
@@ -891,10 +903,14 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
 
     public void OnWatchdogTick()
     {
-        if (Connected && !_bridge.IsConnected)
+        if (!Connected || _bridge.IsConnected)
         {
-            HandleUnexpectedDisconnect();
+            _watchdogMisses = 0;
+            return;
         }
+        if (++_watchdogMisses < WatchdogMissesBeforeDisconnect) return;
+        _watchdogMisses = 0;
+        HandleUnexpectedDisconnect();
     }
 
     private void HandleUnexpectedDisconnect()
@@ -937,9 +953,12 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
         SupportsDsee = st.SupportsDsee;
         Dsee = st.Dsee;
         MaxAmbientLevel = st.MaxAmbientLevel > 0 ? st.MaxAmbientLevel : 20;
-        Mode = st.Mode;
-        if (st.AmbientLevel > 0) AmbientLevel = st.AmbientLevel;
-        FocusOnVoice = st.FocusOnVoice;
+        if (!AmbientPushOutstanding)
+        {
+            Mode = st.Mode;
+            if (st.AmbientLevel > 0) AmbientLevel = st.AmbientLevel;
+            FocusOnVoice = st.FocusOnVoice;
+        }
         FocusOnVoiceAvailable = st.FocusOnVoiceAvailable;
         HasAutoPowerOff = st.HasAutoPowerOff;
         AutoPowerOff = st.AutoPowerOff;
