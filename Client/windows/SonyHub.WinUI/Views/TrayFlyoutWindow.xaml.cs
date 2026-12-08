@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using SonyHub.Logic;
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using Windows.Graphics;
 using Windows.UI;
 using WinRT.Interop;
@@ -19,6 +20,10 @@ public sealed partial class TrayFlyoutWindow : Window
     private readonly Action _quit;
     private readonly AppWindow _appWindow;
     private bool _syncing;
+    private string _lastFlyoutImagePath = "";
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
     public TrayFlyoutWindow(HeadphonesViewModel vm, Action openConsole, Action quit)
     {
@@ -42,6 +47,15 @@ public sealed partial class TrayFlyoutWindow : Window
             presenter.IsMinimizable = false;
             presenter.IsMaximizable = false;
         }
+
+        try
+        {
+            int round = 2; // DWMWCP_ROUND
+            DwmSetWindowAttribute(hwnd, 33, ref round, sizeof(int));
+            int borderColor = 0x003B291E; // #1E293B in COLORREF (0x00BBGGRR)
+            DwmSetWindowAttribute(hwnd, 34, ref borderColor, sizeof(int));
+        }
+        catch { }
 
         Activated += OnWindowActivated;
         _vm.PropertyChanged += OnViewModelPropertyChanged;
@@ -108,8 +122,9 @@ public sealed partial class TrayFlyoutWindow : Window
 
             FlyoutDeviceNameText.Text = string.IsNullOrEmpty(_vm.DeviceName) ? "Sony Headphones" : _vm.DeviceName;
             string imgPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Colorways", _vm.DeviceAssetFileName);
-            if (File.Exists(imgPath))
+            if (!string.Equals(imgPath, _lastFlyoutImagePath, StringComparison.OrdinalIgnoreCase) && File.Exists(imgPath))
             {
+                _lastFlyoutImagePath = imgPath;
                 FlyoutDeviceImage.Source = new BitmapImage(new Uri(imgPath));
             }
 
@@ -123,7 +138,7 @@ public sealed partial class TrayFlyoutWindow : Window
             else
             {
                 FlyoutBatteryText.Text = _vm.BatteryLevel >= 0
-                    ? $"{_vm.BatteryLevel}%{(_vm.BatteryCharging ? " ⚡" : "")}"
+                    ? (_vm.BatteryCharging ? $"{_vm.BatteryLevel}% · Charging" : $"{_vm.BatteryLevel}%")
                     : "--%";
             }
 
@@ -187,12 +202,11 @@ public sealed partial class TrayFlyoutWindow : Window
 
     private static void ApplySegmentStyle(Button btn, bool active)
     {
-        btn.Background = new SolidColorBrush(active
-            ? Color.FromArgb(0xFF, 0x25, 0x63, 0xEB)
-            : Color.FromArgb(0xFF, 0x23, 0x23, 0x25));
-        btn.Foreground = new SolidColorBrush(active
-            ? Colors.White
-            : Color.FromArgb(0xFF, 0xED, 0xED, 0xED));
+        string key = active ? "ActiveSegmentButtonStyle" : "SegmentButtonStyle";
+        if (Application.Current.Resources.TryGetValue(key, out object? res) && res is Style style && !ReferenceEquals(btn.Style, style))
+        {
+            btn.Style = style;
+        }
     }
 
     private void OnNcClick(object sender, RoutedEventArgs e) => _vm.SetMode(AmbientMode.NoiseCanceling);

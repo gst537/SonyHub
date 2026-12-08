@@ -1,8 +1,8 @@
-using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
+using SonyHub.Logic;
 using Windows.Foundation;
 using Windows.UI;
 using Path = Microsoft.UI.Xaml.Shapes.Path;
@@ -17,6 +17,7 @@ public sealed class EqualizerCurveControl : Grid
     private readonly Canvas _canvas = new();
     private int[] _bands = { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 };
     private bool _tenBand = true;
+    private double _lastRenderedWidth = -1;
 
     public EqualizerCurveControl()
     {
@@ -26,12 +27,17 @@ public sealed class EqualizerCurveControl : Grid
         BorderBrush = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
         BorderThickness = new Thickness(1);
         Children.Add(_canvas);
-        SizeChanged += (_, _) => Redraw();
+        SizeChanged += (_, _) =>
+        {
+            if (Math.Abs(ActualWidth - _lastRenderedWidth) > 0.5) Redraw();
+        };
     }
 
     public void UpdateCurve(int[] bands, bool tenBand)
     {
-        _bands = bands.Length > 0 ? bands : new[] { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 };
+        int[] next = bands.Length > 0 ? bands : new[] { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 };
+        if (_tenBand == tenBand && UiFormatting.AreBandsEqual(_bands, next)) return;
+        _bands = (int[])next.Clone();
         _tenBand = tenBand;
         Redraw();
     }
@@ -42,6 +48,7 @@ public sealed class EqualizerCurveControl : Grid
         double w = ActualWidth;
         double h = ActualHeight;
         if (w < 20 || h < 20 || _bands.Length < 2) return;
+        _lastRenderedWidth = w;
 
         const double padX = 14;
         const double padY = 12;

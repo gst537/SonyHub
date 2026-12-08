@@ -32,6 +32,7 @@ public sealed partial class MainWindow : Window
     private int _builtBandCount = -1;
     private bool _builtTenBand;
     private string _lastColorwayKey = "";
+    private string _lastHeroImagePath = "";
     private int _lastProfileCount = -1;
     private string _lastMultipointKey = "";
     private readonly List<Slider> _bandSliders = new();
@@ -201,8 +202,9 @@ public sealed partial class MainWindow : Window
             DeviceSubText.Text = _vm.DeviceMac;
 
             string imgPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Colorways", _vm.DeviceAssetFileName);
-            if (File.Exists(imgPath))
+            if (!string.Equals(imgPath, _lastHeroImagePath, StringComparison.OrdinalIgnoreCase) && File.Exists(imgPath))
             {
+                _lastHeroImagePath = imgPath;
                 HeroDeviceImage.Source = new BitmapImage(new Uri(imgPath));
             }
 
@@ -217,9 +219,7 @@ public sealed partial class MainWindow : Window
             }
             else
             {
-                BatteryChipText.Text = _vm.BatteryLevel >= 0
-                    ? $"Battery {_vm.BatteryLevel}%{(_vm.BatteryCharging ? " ⚡" : "")}"
-                    : "Battery --%";
+                BatteryChipText.Text = UiFormatting.FormatSingleBattery(_vm.BatteryLevel, _vm.BatteryCharging);
             }
 
             CodecChipText.Text = _vm.Codec;
@@ -379,10 +379,7 @@ public sealed partial class MainWindow : Window
             var btn = new Button
             {
                 Content = dot,
-                Padding = new Thickness(4),
-                CornerRadius = new CornerRadius(999),
-                Background = new SolidColorBrush(Colors.Transparent),
-                BorderThickness = new Thickness(0),
+                Style = (Style)Application.Current.Resources["SwatchButtonStyle"],
             };
             ToolTipService.SetToolTip(btn, opt.DisplayName);
             string colorId = opt.Id;
@@ -570,12 +567,11 @@ public sealed partial class MainWindow : Window
 
     private static void ApplySegmentStyle(Button btn, bool active)
     {
-        btn.Background = new SolidColorBrush(active
-            ? Color.FromArgb(0xFF, 0x25, 0x63, 0xEB)
-            : Colors.Transparent);
-        btn.Foreground = new SolidColorBrush(active
-            ? Colors.White
-            : Color.FromArgb(0xFF, 0x94, 0xA3, 0xB8));
+        string key = active ? "ActiveSegmentButtonStyle" : "SegmentButtonStyle";
+        if (Application.Current.Resources.TryGetValue(key, out object? res) && res is Style style && !ReferenceEquals(btn.Style, style))
+        {
+            btn.Style = style;
+        }
     }
 
     private void OnConnectClick(object sender, RoutedEventArgs e) => _vm.ConnectPreferred();

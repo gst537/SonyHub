@@ -6,7 +6,7 @@
     xmlns:views="using:SonyHub.WinUI.Views"
     Title="Sony Hub">
 
-    <Grid Background="{StaticResource AppBackgroundBrush}">
+    <Grid Background="{StaticResource AppBackgroundBrush}" RequestedTheme="Dark">
         <Grid.RowDefinitions>
             <RowDefinition Height="44" />
             <RowDefinition Height="*" />
@@ -32,7 +32,7 @@
         <!-- Custom Midnight Navy Titlebar -->
         <Grid x:Name="TitleBarGrid" Padding="20,0,148,0" VerticalAlignment="Stretch" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <TextBlock Text="SONY HUB" FontSize="12" FontWeight="Bold" CharacterSpacing="90" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                <TextBlock Text="Sony Hub" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
                 <Border
                     x:Name="MockBadge"
                     Background="#2238BDF8"
@@ -87,7 +87,7 @@
                             Click="OnConnectClick" />
 
                         <StackPanel x:Name="DeviceListPanel" Spacing="6" Margin="0,8,0,0" Visibility="Collapsed">
-                            <TextBlock Text="PAIRED DEVICES" Style="{StaticResource SectionLabelStyle}" HorizontalAlignment="Center" />
+                            <TextBlock Text="Paired devices" Style="{StaticResource SectionLabelStyle}" HorizontalAlignment="Center" />
                             <StackPanel x:Name="DeviceListContainer" Spacing="6" />
                         </StackPanel>
                     </StackPanel>
@@ -150,7 +150,7 @@
                         <!-- Ambient Sound Control -->
                         <Border Style="{StaticResource ConsoleCardStyle}">
                             <StackPanel Spacing="12">
-                                <TextBlock Text="NOISE CONTROL" Style="{StaticResource SectionLabelStyle}" />
+                                <TextBlock Text="Noise control" Style="{StaticResource SectionLabelStyle}" />
                                 <Border Style="{StaticResource SegmentedTrackStyle}">
                                     <Grid ColumnSpacing="4">
                                         <Grid.ColumnDefinitions>
@@ -179,7 +179,7 @@
                         <!-- V2 Hardware Listening Modes -->
                         <Border x:Name="ListeningModeCard" Style="{StaticResource ConsoleCardStyle}" Visibility="Collapsed">
                             <StackPanel Spacing="10">
-                                <TextBlock Text="LISTENING MODE" Style="{StaticResource SectionLabelStyle}" />
+                                <TextBlock Text="Listening mode" Style="{StaticResource SectionLabelStyle}" />
                                 <Border Style="{StaticResource SegmentedTrackStyle}">
                                     <Grid ColumnSpacing="4">
                                         <Grid.ColumnDefinitions>
@@ -226,7 +226,7 @@
                             <Grid>
                                 <StackPanel x:Name="EqualizerContentPanel" Spacing="12">
                                     <Grid>
-                                        <TextBlock Text="EQUALIZER" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Equalizer" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center" />
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
                                             <Button Content="Reset Flat" Style="{StaticResource CapsuleButtonStyle}" Click="OnResetFlatClick" />
                                             <Button x:Name="SaveEqProfileBtn" Content="Save Profile" Style="{StaticResource CapsuleButtonStyle}" Click="OnSaveEqProfileClick" />
@@ -277,7 +277,7 @@
                         <Border x:Name="MultipointCard" Style="{StaticResource ConsoleCardStyle}" Visibility="Collapsed">
                             <StackPanel Spacing="10">
                                 <Grid>
-                                    <TextBlock Text="MULTIPOINT &amp; DEVICES" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Multipoint &amp; devices" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
                                         <Button x:Name="RefreshMultipointBtn" Content="Refresh" Style="{StaticResource CapsuleButtonStyle}" Click="OnRefreshMultipointClick" />
                                         <Button Content="Diagnostics" Style="{StaticResource CapsuleButtonStyle}" Click="OnCopyDiagnosticsClick" />
@@ -326,7 +326,7 @@
 
                                 <Border Height="1" Background="{StaticResource CardBorderBrush}" Margin="0,4" />
 
-                                <TextBlock Text="GLOBAL HOTKEYS" Style="{StaticResource SectionLabelStyle}" />
+                                <TextBlock Text="Global hotkeys" Style="{StaticResource SectionLabelStyle}" />
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
