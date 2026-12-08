@@ -230,16 +230,20 @@ internal sealed unsafe class NativeSonyHubBridge : ISonyHubBridge
         completion?.Invoke(ok, err);
     }
 
-    private void TrackRequest(ulong requestId, Action<bool, string?> completion)
+    private void EnqueueAndTrack(Func<ulong> enqueue, Action<bool, string?> completion)
     {
+        ulong requestId;
+        lock (_pendingLock)
+        {
+            requestId = enqueue();
+            if (requestId != 0)
+            {
+                _pendingRequests[requestId] = completion;
+            }
+        }
         if (requestId == 0)
         {
             completion(false, "Request failed to enqueue.");
-            return;
-        }
-        lock (_pendingLock)
-        {
-            _pendingRequests[requestId] = completion;
         }
     }
 
@@ -362,74 +366,75 @@ internal sealed unsafe class NativeSonyHubBridge : ISonyHubBridge
     }
 
     public void ConnectPreferred(Action<bool, string?> completion)
-        => TrackRequest(sonyhub_connect_preferred(_handle), completion);
+        => EnqueueAndTrack(() => sonyhub_connect_preferred(_handle), completion);
 
     public void ConnectDevice(string mac, string name, Action<bool, string?> completion)
-        => TrackRequest(sonyhub_connect_device(_handle, mac, name), completion);
+        => EnqueueAndTrack(() => sonyhub_connect_device(_handle, mac, name), completion);
 
     public void Disconnect() => sonyhub_disconnect(_handle);
 
     public void RefreshStatus(Action<bool> onUpdate)
     {
-        lock (_pendingLock) _statusProgressCallback = onUpdate;
-        ulong req = sonyhub_refresh_status(_handle);
         lock (_pendingLock)
         {
+            _statusProgressCallback = onUpdate;
+            ulong req = sonyhub_refresh_status(_handle);
             _activeStatusRequestId = req;
             if (req != 0) _pendingRequests[req] = (_, _) => { };
         }
     }
 
     public void RefreshDynamic(Action onDone)
-        => TrackRequest(sonyhub_refresh_dynamic(_handle), (_, _) => onDone());
+        => EnqueueAndTrack(() => sonyhub_refresh_dynamic(_handle), (_, _) => onDone());
 
     public void RefreshMultipoint(Action onDone)
-        => TrackRequest(sonyhub_refresh_multipoint(_handle), (_, _) => onDone());
+        => EnqueueAndTrack(() => sonyhub_refresh_multipoint(_handle), (_, _) => onDone());
 
     public void RefreshListeningMode(Action onDone)
-        => TrackRequest(sonyhub_refresh_listening_mode(_handle), (_, _) => onDone());
+        => EnqueueAndTrack(() => sonyhub_refresh_listening_mode(_handle), (_, _) => onDone());
 
     public void ApplyMode(AmbientMode mode, int level, bool focusVoice, Action<bool, string?> completion)
-        => TrackRequest(sonyhub_apply_mode(_handle, (int)mode, level, focusVoice), completion);
+        => EnqueueAndTrack(() => sonyhub_apply_mode(_handle, (int)mode, level, focusVoice), completion);
 
     public void SetEqPreset(int preset, Action<bool, string?> completion)
-        => TrackRequest(sonyhub_set_eq_preset(_handle, preset), completion);
+        => EnqueueAndTrack(() => sonyhub_set_eq_preset(_handle, preset), completion);
 
     public void SetCustomEq(int clearBass, IReadOnlyList<int> bands, Action<bool, string?> completion)
     {
         int[] arr = bands.ToArray();
         fixed (int* ptr = arr)
         {
-            TrackRequest(sonyhub_set_custom_eq(_handle, clearBass, ptr, arr.Length), completion);
+            int* rawPtr = ptr;
+            EnqueueAndTrack(() => sonyhub_set_custom_eq(_handle, clearBass, rawPtr, arr.Length), completion);
         }
     }
 
     public void SetDsee(bool enabled, Action<bool, string?> completion)
-        => TrackRequest(sonyhub_set_dsee(_handle, enabled), completion);
+        => EnqueueAndTrack(() => sonyhub_set_dsee(_handle, enabled), completion);
 
     public void SetVptPreset(int preset, Action<bool, string?> completion)
-        => TrackRequest(sonyhub_set_vpt_preset(_handle, preset), completion);
+        => EnqueueAndTrack(() => sonyhub_set_vpt_preset(_handle, preset), completion);
 
     public void SetListeningMode(bool bgmEnabled, bool cinemaEnabled, int roomSize, Action<bool, string?> completion)
-        => TrackRequest(sonyhub_set_listening_mode(_handle, bgmEnabled, cinemaEnabled, roomSize), completion);
+        => EnqueueAndTrack(() => sonyhub_set_listening_mode(_handle, bgmEnabled, cinemaEnabled, roomSize), completion);
 
     public void SetAutoPowerOff(int index, Action<bool, string?> completion)
-        => TrackRequest(sonyhub_set_auto_power_off(_handle, index), completion);
+        => EnqueueAndTrack(() => sonyhub_set_auto_power_off(_handle, index), completion);
 
     public void SetSpeakToChat(bool enabled, Action<bool, string?> completion)
-        => TrackRequest(sonyhub_set_speak_to_chat(_handle, enabled), completion);
+        => EnqueueAndTrack(() => sonyhub_set_speak_to_chat(_handle, enabled), completion);
 
     public void SetAdaptiveVolume(bool enabled, Action<bool, string?> completion)
-        => TrackRequest(sonyhub_set_adaptive_volume(_handle, enabled), completion);
+        => EnqueueAndTrack(() => sonyhub_set_adaptive_volume(_handle, enabled), completion);
 
     public void SetMultipoint(bool enabled, Action<bool, string?> completion)
-        => TrackRequest(sonyhub_set_multipoint(_handle, enabled), completion);
+        => EnqueueAndTrack(() => sonyhub_set_multipoint(_handle, enabled), completion);
 
     public void SwitchPlayback(string address, bool fix, Action<bool, string?> completion)
-        => TrackRequest(sonyhub_switch_playback(_handle, address, fix), completion);
+        => EnqueueAndTrack(() => sonyhub_switch_playback(_handle, address, fix), completion);
 
     public void SetPlaybackPinned(bool pinned, Action<bool, string?> completion)
-        => TrackRequest(sonyhub_set_playback_pinned(_handle, pinned), completion);
+        => EnqueueAndTrack(() => sonyhub_set_playback_pinned(_handle, pinned), completion);
 
     private static string ReadFixedUtf8(byte* ptr, int maxBytes)
     {

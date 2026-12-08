@@ -49,7 +49,7 @@ public sealed partial class MainWindow : Window
         IntPtr hwnd = WindowNative.GetWindowHandle(this);
         WindowId winId = Win32Interop.GetWindowIdFromWindow(hwnd);
         _appWindow = AppWindow.GetFromWindowId(winId);
-        _appWindow.Resize(new SizeInt32(460, 820));
+        _appWindow.Resize(new SizeInt32(940, 720));
         _appWindow.Closing += OnAppWindowClosing;
 
         string iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "SonyHub.ico");
@@ -275,7 +275,7 @@ public sealed partial class MainWindow : Window
             AdaptiveVolumeToggle.Visibility = _vm.HasAdaptiveVolume ? Visibility.Visible : Visibility.Collapsed;
             AdaptiveVolumeToggle.IsOn = _vm.AdaptiveVolume;
 
-            AutoPowerOffRow.Visibility = _vm.HasAutoPowerOff ? Visibility.Visible : Visibility.Collapsed;
+            AutoPowerOffCombo.Visibility = _vm.HasAutoPowerOff ? Visibility.Visible : Visibility.Collapsed;
             if (_vm.HasAutoPowerOff)
             {
                 AutoPowerOffCombo.SelectedIndex = Math.Clamp(_vm.AutoPowerOff, 0, EqPresetCatalog.AutoPowerOffOptions.Length - 1);
@@ -550,10 +550,10 @@ public sealed partial class MainWindow : Window
     {
         btn.Background = new SolidColorBrush(active
             ? Color.FromArgb(0xFF, 0x25, 0x63, 0xEB)
-            : Color.FromArgb(0xFF, 0x23, 0x23, 0x25));
+            : Colors.Transparent);
         btn.Foreground = new SolidColorBrush(active
             ? Colors.White
-            : Color.FromArgb(0xFF, 0xED, 0xED, 0xED));
+            : Color.FromArgb(0xFF, 0x94, 0xA3, 0xB8));
     }
 
     private void OnConnectClick(object sender, RoutedEventArgs e) => _vm.ConnectPreferred();
