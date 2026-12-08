@@ -94,6 +94,9 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
       - name: Run C# Logic Unit Tests (x64)
         if: matrix.arch == 'x64'
         shell: pwsh
@@ -104,15 +107,19 @@ jobs:
         run: |
           $rid = if ('${{ matrix.arch }}' -eq 'ARM64') { 'win-arm64' } else { 'win-x64' }
           $coreDir = (Resolve-Path "build-win-${{ matrix.arch }}\Release").Path
-          dotnet publish Client/windows/SonyHub.WinUI/SonyHub.WinUI.csproj `
-            -c Release `
-            -p:Platform=${{ matrix.arch }} `
-            -r $rid `
-            --self-contained true `
-            -p:WindowsPackageType=None `
-            -p:WindowsAppSDKSelfContained=true `
-            -p:SonyHubCoreDir="$coreDir" `
-            -o "dist-winui-${{ matrix.arch }}"
+          $outDir = Join-Path $PWD "dist-winui-${{ matrix.arch }}"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          dotnet restore Client/windows/SonyHub.WinUI/SonyHub.WinUI.csproj -r $rid -p:Platform=${{ matrix.arch }}
+          msbuild Client/windows/SonyHub.WinUI/SonyHub.WinUI.csproj `
+            /p:Configuration=Release `
+            /p:Platform=${{ matrix.arch }} `
+            /p:RuntimeIdentifier=$rid `
+            /p:SelfContained=true `
+            /p:WindowsPackageType=None `
+            /p:WindowsAppSDKSelfContained=true `
+            /p:SonyHubCoreDir="$coreDir" `
+            /p:PublishDir="$outDir\" `
+            /t:Publish
 
       - name: Stage Windows Core Binaries
         shell: pwsh
