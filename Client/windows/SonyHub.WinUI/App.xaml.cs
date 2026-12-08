@@ -1,0 +1,73 @@
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using SonyHub.Logic;
+using SonyHub.WinUI.Interop;
+using SonyHub.WinUI.Services;
+using SonyHub.WinUI.Views;
+using System.Threading;
+
+namespace SonyHub.WinUI;
+
+public partial class App : Application
+{
+    private Mutex? _singleInstanceMutex;
+    private MainWindow? _mainWindow;
+    private NativeSonyHubBridge? _bridge;
+    private BluetoothDeviceWatcherService? _btWatcher;
+
+    public HeadphonesViewModel? ViewModel { get; private set; }
+
+    public App()
+    {
+        InitializeComponent();
+    }
+
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        _singleInstanceMutex = new Mutex(true, @"Global\SonyHub_WinUI_SingleInstance", out bool createdNew);
+        if (!createdNew)
+        {
+            Environment.Exit(0);
+            return;
+        }
+
+        string[] cliArgs = Environment.GetCommandLineArgs();
+        bool useMock = cliArgs.Any(a => string.Equals(a, "--mock", StringComparison.OrdinalIgnoreCase));
+        bool startMinimized = cliArgs.Any(a => string.Equals(a, "--minimized", StringComparison.OrdinalIgnoreCase));
+
+        var dispatcher = new WinUiDispatcher(DispatcherQueue.GetForCurrentThread());
+        var settingsStore = new JsonSettingsStore();
+        _bridge = new NativeSonyHubBridge(useMock);
+
+        ViewModel = new HeadphonesViewModel(_bridge, dispatcher, settingsStore, isMockMode: useMock);
+
+        _mainWindow = new MainWindow(ViewModel, _bridge, ExitApp);
+        if (startMinimized)
+        {
+            _mainWindow.HideToTray();
+        }
+        else
+        {
+            _mainWindow.Activate();
+        }
+
+        if (!useMock)
+        {
+            _btWatcher = new BluetoothDeviceWatcherService(ViewModel, dispatcher);
+            _btWatcher.Start();
+        }
+
+        // Silent auto-connect ~300 ms after launch (mirrors HeadphonesModel.swift).
+        Task.Delay(300).ContinueWith(_ => dispatcher.Post(() => ViewModel.ConnectPreferred()));
+    }
+
+    private void ExitApp()
+    {
+        _btWatcher?.Dispose();
+        ViewModel?.Dispose();
+        _mainWindow?.PrepareForExit();
+        _singleInstanceMutex?.ReleaseMutex();
+        _singleInstanceMutex?.Dispose();
+        Exit();
+    }
+}

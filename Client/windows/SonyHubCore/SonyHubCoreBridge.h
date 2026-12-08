@@ -118,6 +118,7 @@ SONYHUB_API bool sonyhub_is_connected(SonyHubHandle* handle);
 SONYHUB_API bool sonyhub_is_system_sony_connected(SonyHubHandle* handle);
 SONYHUB_API int32_t sonyhub_get_devices(SonyHubHandle* handle, SonyHubDeviceEntry* out_devices, int32_t max_count);
 SONYHUB_API void sonyhub_get_state(SonyHubHandle* handle, SonyHubStateSnapshot* out_state);
+SONYHUB_API bool sonyhub_get_paired_device(SonyHubHandle* handle, int32_t index, SonyHubPairedDevice* out_device);
 SONYHUB_API int32_t sonyhub_get_multipoint_diagnostics(SonyHubHandle* handle, char* out_buf, int32_t buf_len);
 
 SONYHUB_API uint64_t sonyhub_connect_preferred(SonyHubHandle* handle);

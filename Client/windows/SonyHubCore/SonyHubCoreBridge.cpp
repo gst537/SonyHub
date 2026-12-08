@@ -391,6 +391,15 @@ SONYHUB_API void sonyhub_get_state(SonyHubHandle* handle, SonyHubStateSnapshot* 
 	*out_state = handle->_snapshot;
 }
 
+SONYHUB_API bool sonyhub_get_paired_device(SonyHubHandle* handle, int32_t index, SonyHubPairedDevice* out_device)
+{
+	if (!handle || !out_device || index < 0) return false;
+	std::lock_guard<std::mutex> g(handle->_stateMtx);
+	if (index >= handle->_snapshot.paired_device_count || index >= 8) return false;
+	*out_device = handle->_snapshot.paired_devices[index];
+	return true;
+}
+
 SONYHUB_API int32_t sonyhub_get_multipoint_diagnostics(SonyHubHandle* handle, char* out_buf, int32_t buf_len)
 {
 	if (!handle || !out_buf || buf_len <= 0) return 0;

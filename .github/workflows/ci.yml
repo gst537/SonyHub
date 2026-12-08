@@ -89,6 +89,31 @@ jobs:
         shell: pwsh
         run: ctest --test-dir build-win-${{ matrix.arch }} -C Release --output-on-failure
 
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Run C# Logic Unit Tests (x64)
+        if: matrix.arch == 'x64'
+        shell: pwsh
+        run: dotnet test Client/windows/SonyHub.Tests/SonyHub.Tests.csproj -c Release
+
+      - name: Publish WinUI 3 App (${{ matrix.arch }})
+        shell: pwsh
+        run: |
+          $rid = if ('${{ matrix.arch }}' -eq 'ARM64') { 'win-arm64' } else { 'win-x64' }
+          $coreDir = (Resolve-Path "build-win-${{ matrix.arch }}\Release").Path
+          dotnet publish Client/windows/SonyHub.WinUI/SonyHub.WinUI.csproj `
+            -c Release `
+            -p:Platform=${{ matrix.arch }} `
+            -r $rid `
+            --self-contained true `
+            -p:WindowsPackageType=None `
+            -p:WindowsAppSDKSelfContained=true `
+            -p:SonyHubCoreDir="$coreDir" `
+            -o "dist-winui-${{ matrix.arch }}"
+
       - name: Stage Windows Core Binaries
         shell: pwsh
         run: |
@@ -101,6 +126,13 @@ jobs:
         with:
           name: sonyhub-windows-core-${{ matrix.arch }}
           path: dist-win-${{ matrix.arch }}/*
+          if-no-files-found: error
+
+      - name: Upload Windows WinUI App Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonyhub-windows-app-${{ matrix.arch }}
+          path: dist-winui-${{ matrix.arch }}/**
           if-no-files-found: error
 
 

@@ -14,6 +14,8 @@
 #include <string>
 #include <vector>
 
+static_assert(sizeof(SonyHubPairedDevice) == 172, "SonyHubPairedDevice ABI size must match C# P/Invoke");
+
 namespace
 {
 void require(bool condition, const char* message)
@@ -114,6 +116,9 @@ void testMockBridgeEndToEnd()
 	require(st.supports_listening_mode && st.has_bgm && st.has_cinema, "mock should support BGM + Cinema");
 	require(st.has_paired_devices && st.paired_device_count == 2, "mock should expose 2 paired devices");
 	require(st.paired_devices[0].is_this_pc && st.paired_devices[0].playback, "first mock device should be this PC with playback");
+
+	SonyHubPairedDevice pd0{};
+	require(sonyhub_get_paired_device(handle, 0, &pd0) && pd0.is_this_pc && pd0.playback, "sonyhub_get_paired_device(0) mismatch");
 
 	// Ambient Sound + Focus on Voice
 	req = sonyhub_apply_mode(handle, SONYHUB_AMBIENT_SOUND, 14, true);
