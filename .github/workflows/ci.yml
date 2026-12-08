@@ -142,4 +142,18 @@ jobs:
           path: dist-winui-${{ matrix.arch }}/**
           if-no-files-found: error
 
+      - name: Upload Windows WinUI Delta Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonyhub-windows-delta-${{ matrix.arch }}
+          path: |
+            dist-winui-${{ matrix.arch }}/SonyHub.exe
+            dist-winui-${{ matrix.arch }}/SonyHub.dll
+            dist-winui-${{ matrix.arch }}/SonyHub.Logic.dll
+            dist-winui-${{ matrix.arch }}/SonyHubCore.dll
+            dist-winui-${{ matrix.arch }}/SonyHub.deps.json
+            dist-winui-${{ matrix.arch }}/SonyHub.runtimeconfig.json
+            dist-winui-${{ matrix.arch }}/resources.pri
+          if-no-files-found: error
+
 

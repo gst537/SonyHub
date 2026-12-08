@@ -37,12 +37,12 @@ public sealed partial class MainWindow : Window
 
     public MainWindow(HeadphonesViewModel vm, ISonyHubBridge bridge, Action exitApp)
     {
-        InitializeComponent();
         _vm = vm;
         _bridge = bridge;
         _exitApp = exitApp;
 
         ToggleFlyoutCommand = new RelayCommand(() => _flyoutWindow?.ToggleNearTray());
+        InitializeComponent();
 
         IntPtr hwnd = WindowNative.GetWindowHandle(this);
         WindowId winId = Win32Interop.GetWindowIdFromWindow(hwnd);

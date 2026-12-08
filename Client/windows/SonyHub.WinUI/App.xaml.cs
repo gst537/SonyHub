@@ -19,7 +19,29 @@ public partial class App : Application
 
     public App()
     {
+        UnhandledException += (_, e) =>
+        {
+            LogCrash("WinUI UnhandledException", e.Exception);
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            LogCrash("AppDomain UnhandledException", e.ExceptionObject as Exception);
+        };
         InitializeComponent();
+    }
+
+    private static void LogCrash(string kind, Exception? ex)
+    {
+        try
+        {
+            string dir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "SonyHub");
+            Directory.CreateDirectory(dir);
+            string text = $"[{DateTimeOffset.Now:O}] {kind}\n{ex}\n";
+            File.WriteAllText(Path.Combine(dir, "crash.log"), text);
+        }
+        catch { }
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
