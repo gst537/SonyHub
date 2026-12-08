@@ -52,7 +52,9 @@ struct SonyHubHandle
 	{
 		if (useMock)
 		{
-			_bt = std::make_unique<BluetoothWrapper>(std::make_unique<MockBluetoothConnector>());
+			auto mock = std::make_unique<MockBluetoothConnector>();
+			_mock = mock.get();
+			_bt = std::make_unique<BluetoothWrapper>(std::move(mock));
 		}
 		else
 		{
@@ -251,7 +253,10 @@ struct SonyHubHandle
 		catch (const RecoverableException& exc)
 		{
 			if (rollbackAmbientOnFailure && _hp) _hp->discardAmbientChanges();
-			if (!reconnectAndRetryLocked(action))
+			// Only a dead link earns a reconnect. A recv timeout (1 s on Windows) or an "unsupported" refusal
+			// leaves the link up, and tearing it down for one cost a full reconnect plus a capability re-probe
+			// (about a second per unsupported feature) before the same command was simply sent again.
+			if (!exc.shouldDisconnect || !reconnectAndRetryLocked(action))
 			{
 				ok = false;
 				err = exc.what();
@@ -285,6 +290,7 @@ struct SonyHubHandle
 	}
 
 	const bool _useMock;
+	MockBluetoothConnector* _mock = nullptr; // owned by _bt; set only for mock handles
 	std::unique_ptr<BluetoothWrapper> _bt;
 	std::shared_ptr<Headphones> _hp;
 	std::string _deviceName;
@@ -823,6 +829,12 @@ SONYHUB_API uint64_t sonyhub_set_playback_pinned(SonyHubHandle* handle, bool pin
 		handle->syncSnapshotFromCore();
 		handle->notifyCallback(reqId, err.empty(), err);
 	});
+}
+
+SONYHUB_API void sonyhub_debug_mock_fail_next_sends(SonyHubHandle* handle, int32_t count, bool should_disconnect)
+{
+	if (!handle || !handle->_mock) return;
+	handle->_mock->setFailNextSends(count, should_disconnect);
 }
 
 } // extern "C"

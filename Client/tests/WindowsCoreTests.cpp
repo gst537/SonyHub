@@ -159,6 +159,33 @@ void testMockBridgeEndToEnd()
 	sonyhub_destroy(handle);
 }
 
+// A dropped link is worth a reconnect and retry; a failure that leaves the link up (a recv timeout, an
+// unsupported feature) is not: it must fail fast, report the error, and keep the session.
+void testRetryOnlyOnDeadLink()
+{
+	SonyHubHandle* handle = sonyhub_create(1);
+	CallbackWaiter waiter;
+	sonyhub_set_callback(handle, &CallbackWaiter::onEvent, &waiter);
+	require(waiter.waitFor(sonyhub_connect_preferred(handle)).first, "mock connect failed");
+	require(waiter.waitFor(sonyhub_refresh_status(handle)).first, "mock refresh_status failed");
+
+	sonyhub_debug_mock_fail_next_sends(handle, 1, /*should_disconnect=*/false);
+	auto [softOk, softErr] = waiter.waitFor(sonyhub_set_dsee(handle, true));
+	require(!softOk && softErr.find("Simulated") != std::string::npos,
+		"a non-disconnecting failure must be reported, not reconnected and retried");
+	require(sonyhub_is_connected(handle), "a non-disconnecting failure must keep the link up");
+
+	sonyhub_debug_mock_fail_next_sends(handle, 1, /*should_disconnect=*/true);
+	auto [hardOk, hardErr] = waiter.waitFor(sonyhub_set_dsee(handle, true));
+	require(hardOk && hardErr.empty(), "a dropped link must reconnect and retry the command");
+	require(sonyhub_is_connected(handle), "the retry must leave the link connected");
+	SonyHubStateSnapshot st{};
+	sonyhub_get_state(handle, &st);
+	require(st.dsee, "the retried DSEE write did not land");
+
+	sonyhub_destroy(handle);
+}
+
 void testMockConnectorTransientDrop()
 {
 	auto mock = std::make_unique<MockBluetoothConnector>();
@@ -189,6 +216,7 @@ int main()
 	testMacAndNameHelpers();
 	testMockBridgeEndToEnd();
 	testMockConnectorTransientDrop();
+	testRetryOnlyOnDeadLink();
 	std::cout << "Windows core & C-ABI bridge tests passed" << std::endl;
 	return 0;
 }
