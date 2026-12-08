@@ -66,3 +66,41 @@ jobs:
             gh release create "$TAG" "dist/Sony-Hub-${TAG}-macOS-Universal.zip" "dist/Sony-Hub-${TAG}-macOS-Universal.dmg" --title "Sony Hub $TAG" --generate-notes
           fi
 
+  windows-core:
+    name: Windows Core (${{ matrix.arch }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, ARM64]
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Configure & Build Windows Core + Tests
+        shell: pwsh
+        run: |
+          cmake -S Client/windows -B build-win-${{ matrix.arch }} -A ${{ matrix.arch }}
+          cmake --build build-win-${{ matrix.arch }} --config Release --parallel
+
+      - name: Run Windows Core & Protocol Tests (x64)
+        if: matrix.arch == 'x64'
+        shell: pwsh
+        run: ctest --test-dir build-win-${{ matrix.arch }} -C Release --output-on-failure
+
+      - name: Stage Windows Core Binaries
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist-win-${{ matrix.arch }}" | Out-Null
+          Copy-Item "build-win-${{ matrix.arch }}\Release\SonyHubCore.dll" "dist-win-${{ matrix.arch }}\"
+          Copy-Item "build-win-${{ matrix.arch }}\Release\SonyHubCliSmokeTest.exe" "dist-win-${{ matrix.arch }}\"
+
+      - name: Upload Windows Core Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonyhub-windows-core-${{ matrix.arch }}
+          path: dist-win-${{ matrix.arch }}/*
+          if-no-files-found: error
+
+
