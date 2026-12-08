@@ -162,7 +162,7 @@
                                     <TextBlock Text="Ambient Sound Level" FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" />
                                     <TextBlock x:Name="AmbientLevelText" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
                                 </Grid>
-                                <Slider x:Name="AmbientSlider" Minimum="1" Maximum="20" StepFrequency="1" ValueChanged="OnAmbientSliderChanged" />
+                                <Slider x:Name="AmbientSlider" Maximum="20" Minimum="1" Value="1" StepFrequency="1" ValueChanged="OnAmbientSliderChanged" />
                             </StackPanel>
 
                             <ToggleSwitch x:Name="VoiceFocusToggle" Header="Focus on Voice" Toggled="OnVoiceFocusToggled" Visibility="Collapsed" />
@@ -237,7 +237,7 @@
                                         <TextBlock Text="Clear Bass" FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" />
                                         <TextBlock x:Name="ClearBassValueText" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
                                     </Grid>
-                                    <Slider x:Name="ClearBassSlider" Minimum="-10" Maximum="10" StepFrequency="1" ValueChanged="OnClearBassChanged" />
+                                    <Slider x:Name="ClearBassSlider" Maximum="10" Minimum="-10" Value="0" StepFrequency="1" ValueChanged="OnClearBassChanged" />
                                 </StackPanel>
                             </StackPanel>
 

@@ -42,7 +42,9 @@ public sealed partial class MainWindow : Window
         _exitApp = exitApp;
 
         ToggleFlyoutCommand = new RelayCommand(() => _flyoutWindow?.ToggleNearTray());
+        _syncing = true;
         InitializeComponent();
+        _syncing = false;
 
         IntPtr hwnd = WindowNative.GetWindowHandle(this);
         WindowId winId = Win32Interop.GetWindowIdFromWindow(hwnd);

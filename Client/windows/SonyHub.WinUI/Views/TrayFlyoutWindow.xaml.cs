@@ -22,10 +22,12 @@ public sealed partial class TrayFlyoutWindow : Window
 
     public TrayFlyoutWindow(HeadphonesViewModel vm, Action openConsole, Action quit)
     {
-        InitializeComponent();
         _vm = vm;
         _openConsole = openConsole;
         _quit = quit;
+        _syncing = true;
+        InitializeComponent();
+        _syncing = false;
 
         IntPtr hwnd = WindowNative.GetWindowHandle(this);
         WindowId winId = Win32Interop.GetWindowIdFromWindow(hwnd);
