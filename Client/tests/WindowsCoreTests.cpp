@@ -15,6 +15,7 @@
 #include <vector>
 
 static_assert(sizeof(SonyHubPairedDevice) == 172, "SonyHubPairedDevice ABI size must match C# P/Invoke");
+static_assert(sizeof(SonyHubStateSnapshot) == 1784, "SonyHubStateSnapshot ABI size must match C# P/Invoke");
 
 namespace
 {

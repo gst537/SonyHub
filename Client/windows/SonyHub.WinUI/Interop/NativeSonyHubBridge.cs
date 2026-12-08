@@ -196,6 +196,10 @@ internal sealed unsafe class NativeSonyHubBridge : ISonyHubBridge
         {
             throw new InvalidOperationException($"Unexpected NativePairedDevice size: {sizeof(NativePairedDevice)}");
         }
+        if (sizeof(NativeStateSnapshot) != 1784)
+        {
+            throw new InvalidOperationException($"Unexpected NativeStateSnapshot size: {sizeof(NativeStateSnapshot)}");
+        }
         _handle = sonyhub_create(useMock ? 1 : 0);
         _callbackDelegate = OnNativeCallback;
         sonyhub_set_callback(_handle, _callbackDelegate, IntPtr.Zero);

@@ -28,8 +28,12 @@ public sealed partial class MainWindow : Window
 
     private bool _allowExit;
     private bool _syncing;
+    private bool _syncScheduled;
     private int _builtBandCount = -1;
     private bool _builtTenBand;
+    private string _lastColorwayKey = "";
+    private int _lastProfileCount = -1;
+    private string _lastMultipointKey = "";
     private readonly List<Slider> _bandSliders = new();
     private readonly List<TextBlock> _bandValueTexts = new();
 
@@ -157,7 +161,13 @@ public sealed partial class MainWindow : Window
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        DispatcherQueue.TryEnqueue(SyncFromViewModel);
+        if (_syncScheduled) return;
+        _syncScheduled = true;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            _syncScheduled = false;
+            SyncFromViewModel();
+        });
     }
 
     private void SyncFromViewModel()
@@ -340,6 +350,10 @@ public sealed partial class MainWindow : Window
 
     private void RefreshColorwaySwatches()
     {
+        string key = $"{_vm.DeviceName}|{_vm.SelectedColorway}";
+        if (key == _lastColorwayKey) return;
+        _lastColorwayKey = key;
+
         ColorwaySwatchesPanel.Children.Clear();
         var options = _vm.AvailableColorways;
         if (options.Count <= 1) return;
@@ -387,7 +401,11 @@ public sealed partial class MainWindow : Window
         int hwIdx = Array.FindIndex(EqPresetCatalog.HardwarePresets, p => p.PresetByte == _vm.EqPreset);
         HwPresetCombo.SelectedIndex = Math.Max(hwIdx, 0);
 
-        EqProfileCombo.ItemsSource = _vm.EqProfiles.Select(p => p.Name).ToList();
+        if (_lastProfileCount != _vm.EqProfiles.Count)
+        {
+            _lastProfileCount = _vm.EqProfiles.Count;
+            EqProfileCombo.ItemsSource = _vm.EqProfiles.Select(p => p.Name).ToList();
+        }
         int profIdx = _vm.EqProfiles.FindIndex(p => string.Equals(p.Name, _vm.ActiveEqProfileName, StringComparison.OrdinalIgnoreCase));
         EqProfileCombo.SelectedIndex = profIdx;
         EqProfileCombo.IsEnabled = _vm.TenBandEqualizer;
@@ -481,6 +499,10 @@ public sealed partial class MainWindow : Window
         PinPlaybackSwitch.Visibility = _vm.HasPlaybackPinState ? Visibility.Visible : Visibility.Collapsed;
         PinPlaybackSwitch.IsOn = _vm.PlaybackPinned;
         PinPlaybackSwitch.IsEnabled = !_vm.MultipointBusy;
+
+        string mpKey = string.Join("|", _vm.PairedDevices.Select(d => $"{d.Address}:{d.Slot}:{d.Playback}:{d.IsThisPc}")) + $"|busy:{_vm.MultipointBusy}";
+        if (mpKey == _lastMultipointKey) return;
+        _lastMultipointKey = mpKey;
 
         MultipointDevicesPanel.Children.Clear();
         foreach (var d in _vm.PairedDevices)

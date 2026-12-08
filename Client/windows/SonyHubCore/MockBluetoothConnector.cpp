@@ -161,14 +161,24 @@ void MockBluetoothConnector::handleMdrCommand(const Buffer& req)
 		break;
 
 	case V2Command::APO_GET:
-		// 0x01, 0x00 maps to index 1 (5m)
-		queue(makeBytes({ V2Command::APO_RET, 0x05, _autoPowerOff == 0 ? 0x00 : 0x01, _autoPowerOff == 0 ? 0x00 : 0x00 }), DATA_TYPE::DATA_MDR, 0);
+		{
+			static constexpr std::pair<unsigned char, unsigned char> kApoCodes[] = {
+				{ 0x00, 0x00 }, { 0x01, 0x00 }, { 0x01, 0x01 },
+				{ 0x01, 0x02 }, { 0x01, 0x03 }, { 0x02, 0x00 }
+			};
+			int idx = std::clamp(_autoPowerOff, 0, 5);
+			queue(makeBytes({ V2Command::APO_RET, 0x05, kApoCodes[idx].first, kApoCodes[idx].second }), DATA_TYPE::DATA_MDR, 0);
+		}
 		break;
 
 	case V2Command::APO_SET:
 		if (req.size() >= 4)
 		{
-			_autoPowerOff = (req[2] == 0x00) ? 0 : 1;
+			const unsigned char c0 = static_cast<unsigned char>(req[2]);
+			const unsigned char c1 = static_cast<unsigned char>(req[3]);
+			if (c0 == 0x00) _autoPowerOff = 0;
+			else if (c0 == 0x02) _autoPowerOff = 5;
+			else if (c0 == 0x01 && c1 <= 3) _autoPowerOff = 1 + c1;
 		}
 		break;
 
@@ -191,6 +201,30 @@ void MockBluetoothConnector::handleMdrCommand(const Buffer& req)
 				{
 					_eqBands[i] = std::clamp(static_cast<int>(static_cast<unsigned char>(req[4 + i])), 0, 12);
 				}
+			}
+			else if (_eqPreset == static_cast<int>(EQ_PRESET::OFF))
+			{
+				_eqBands = { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 };
+			}
+			else if (_eqPreset == static_cast<int>(EQ_PRESET::BASS_BOOST))
+			{
+				_eqBands = { 10, 9, 8, 7, 6, 6, 6, 7, 7, 7 };
+			}
+			else if (_eqPreset == static_cast<int>(EQ_PRESET::BRIGHT))
+			{
+				_eqBands = { 5, 5, 6, 6, 7, 7, 8, 9, 10, 10 };
+			}
+			else if (_eqPreset == static_cast<int>(EQ_PRESET::EXCITED))
+			{
+				_eqBands = { 9, 8, 7, 6, 5, 5, 6, 8, 9, 10 };
+			}
+			else if (_eqPreset == static_cast<int>(EQ_PRESET::VOCAL))
+			{
+				_eqBands = { 4, 5, 5, 6, 8, 9, 8, 7, 6, 5 };
+			}
+			else if (_eqPreset == static_cast<int>(EQ_PRESET::SPEECH))
+			{
+				_eqBands = { 3, 4, 5, 6, 8, 9, 9, 8, 6, 5 };
 			}
 		}
 		break;

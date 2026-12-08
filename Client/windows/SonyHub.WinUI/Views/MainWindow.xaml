@@ -158,7 +158,7 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <Button x:Name="NcBtn" Content="Noise Canceling" HorizontalAlignment="Stretch" Style="{StaticResource SegmentButtonStyle}" Click="OnNcClick" />
+                                        <Button x:Name="NcBtn" Content="ANC" HorizontalAlignment="Stretch" Style="{StaticResource SegmentButtonStyle}" Click="OnNcClick" />
                                         <Button x:Name="AsmBtn" Grid.Column="1" Content="Ambient" HorizontalAlignment="Stretch" Style="{StaticResource SegmentButtonStyle}" Click="OnAsmClick" />
                                         <Button x:Name="OffBtn" Grid.Column="2" Content="Off" HorizontalAlignment="Stretch" Style="{StaticResource SegmentButtonStyle}" Click="OnOffClick" />
                                     </Grid>
