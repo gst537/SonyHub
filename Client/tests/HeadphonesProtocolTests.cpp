@@ -18,6 +18,10 @@ class FakeV1Connector final : public IBluetoothConnector
 public:
 	int send(char* buf, size_t length) override
 	{
+		if (failNextSend) {
+			failNextSend = false;
+			throw RecoverableException("simulated link drop", true);
+		}
 		Buffer frame(buf, buf + length);
 		if (frame.size() < 2 || frame.front() != START_MARKER || frame.back() != END_MARKER)
 			throw std::runtime_error("invalid outbound frame");
@@ -59,6 +63,7 @@ public:
 	std::vector<Buffer> sentPayloads;
 	Buffer recvPrefix;
 	bool notificationBeforeNextAck = false;
+	bool failNextSend = false;
 
 private:
 	void queue(const Buffer& payload, DATA_TYPE type, unsigned char sequence)
@@ -232,6 +237,14 @@ int main()
 		(unsigned char)ambientLevelOne[7] == 0x01,
 		"XM4 ambient level 1 was mistaken for wind/noise cancellation");
 
+	// A custom EQ write that never reaches the device must fail loudly, not cache the new curve as applied.
+	const auto presetBeforeFailedEq = headphones.getEqualizerPreset();
+	observed->failNextSend = true;
+	expectRecoverable([&] { headphones.setEqualizerCustom(3, { -2, -1, 0, 1, 2 }); },
+		"a failed v1 custom EQ send was swallowed");
+	require(headphones.getEqualizerPreset() == presetBeforeFailedEq,
+		"a failed v1 custom EQ send still cached the MANUAL preset");
+
 	headphones.setEqualizerCustom(3, { -2, -1, 0, 1, 2 });
 	require(!observed->sentPayloads.empty(), "custom EQ command was not sent");
 	const auto& customEq = observed->sentPayloads.back();
@@ -268,6 +281,29 @@ int main()
 	try { headphones.setMultipoint(true); }
 	catch (const std::exception&) { multipointRejected = true; }
 	require(multipointRejected, "setMultipoint on v1 must throw instead of sending");
+
+	// A fresh v1 session has no pending change, and a noise-control change must not drag an unrequested
+	// VPT / sound-position SET (48 ..) along with it. VPT is still sent once the user actually picks it.
+	{
+		auto freshFake = std::make_unique<FakeV1Connector>();
+		auto* fresh = freshFake.get();
+		BluetoothWrapper freshBluetooth(std::move(freshFake));
+		Headphones freshHeadphones(freshBluetooth);
+		require(!freshHeadphones.isChanged(), "a fresh v1 session reported a pending change");
+
+		freshHeadphones.setAmbientSoundControl(true);
+		freshHeadphones.setAsmLevel(10);
+		freshHeadphones.setChanges();
+		const auto sentVpt = std::any_of(fresh->sentPayloads.begin(), fresh->sentPayloads.end(), [](const Buffer& payload) {
+			return !payload.empty() && (unsigned char)payload[0] == static_cast<unsigned char>(COMMAND_TYPE::VPT_SET_PARAM);
+		});
+		require(!sentVpt, "a v1 noise-control change also sent an unrequested VPT SET");
+
+		freshHeadphones.setVptType(2);
+		require(freshHeadphones.isChanged(), "a VPT choice was not recorded as pending");
+		freshHeadphones.setChanges();
+		require(fresh->sentPayloads.back() == bytes({ 0x48, 0x01, 0x02 }), "a chosen VPT preset must send 48 01 <preset>");
+	}
 
 	// --- v2 multipoint ("Connect to 2 devices"), byte layout proven by GadgetBridge on the WH-ULT900N
 	// (SonyProtocolImplV2 commits 8cbc309346, e8520865f3, 5d7b37d1b7) ---
