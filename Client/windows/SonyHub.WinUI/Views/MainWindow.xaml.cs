@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
-using Microsoft.UI.Xaml.Shapes;
+using Ellipse = Microsoft.UI.Xaml.Shapes.Ellipse;
 using SonyHub.Logic;
 using SonyHub.WinUI.Services;
 using System.ComponentModel;
@@ -42,7 +42,7 @@ public sealed partial class MainWindow : Window
         _bridge = bridge;
         _exitApp = exitApp;
 
-        ToggleFlyoutCommand = new RelayCommand(() => _flyoutWindow.ToggleNearTray());
+        ToggleFlyoutCommand = new RelayCommand(() => _flyoutWindow?.ToggleNearTray());
 
         IntPtr hwnd = WindowNative.GetWindowHandle(this);
         WindowId winId = Win32Interop.GetWindowIdFromWindow(hwnd);
