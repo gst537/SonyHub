@@ -87,8 +87,18 @@ add_executable(MetamorphicProtocolTests "${TESTS_DIR}/MetamorphicProtocolTests.c
 target_link_libraries(MetamorphicProtocolTests PRIVATE sony_protocol_core)
 add_test(NAME MetamorphicProtocolTests COMMAND MetamorphicProtocolTests)
 
-add_executable(WindowsCoreTests "${TESTS_DIR}/WindowsCoreTests.cpp")
-target_link_libraries(WindowsCoreTests PRIVATE SonyHubCore)
+add_executable(WindowsCoreTests
+    "${TESTS_DIR}/WindowsCoreTests.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/SonyHubCore/WindowsBluetoothConnector.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/SonyHubCore/MockBluetoothConnector.cpp"
+)
+target_link_libraries(WindowsCoreTests PRIVATE SonyHubCore sony_protocol_core)
+if(WIN32)
+    target_link_libraries(WindowsCoreTests PRIVATE Ws2_32 Bthprops)
+endif()
+if(MSVC)
+    target_compile_options(WindowsCoreTests PRIVATE /W4 /EHsc)
+endif()
 add_custom_command(TARGET WindowsCoreTests POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         $<TARGET_FILE:SonyHubCore>
