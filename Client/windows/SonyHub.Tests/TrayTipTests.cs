@@ -29,8 +29,8 @@ public class TrayTipTests
     {
         var store = new MemorySettingsStore();
         var fresh = store.Load();
-        Assert.Equal("midnight", fresh.Theme);
-        Assert.Equal("solid", fresh.Material);
+        Assert.Equal("system", fresh.Theme);
+        Assert.Equal("mica", fresh.Material);
         Assert.False(fresh.NotifyOnConnect);
 
         fresh.Theme = "light";

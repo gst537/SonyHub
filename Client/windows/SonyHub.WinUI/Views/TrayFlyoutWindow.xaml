@@ -43,16 +43,18 @@
                 <Border Style="{StaticResource CompactCardStyle}">
                     <StackPanel Spacing="12">
                         <TextBlock Text="Ambient sound control" Style="{StaticResource SectionLabelStyle}" />
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Button x:Name="FlyoutNcBtn" Content="Noise Canceling" HorizontalAlignment="Stretch" Click="OnNcClick" Style="{StaticResource CapsuleButtonStyle}" />
-                            <Button x:Name="FlyoutAsmBtn" Grid.Column="1" Content="Ambient" HorizontalAlignment="Stretch" Click="OnAsmClick" Style="{StaticResource CapsuleButtonStyle}" />
-                            <Button x:Name="FlyoutOffBtn" Grid.Column="2" Content="Off" HorizontalAlignment="Stretch" Click="OnOffClick" Style="{StaticResource CapsuleButtonStyle}" />
-                        </Grid>
+                        <Border Style="{StaticResource SegmentedTrackStyle}">
+                            <Grid ColumnSpacing="4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="FlyoutNcBtn" Content="ANC" HorizontalAlignment="Stretch" Click="OnNcClick" Style="{StaticResource SegmentButtonStyle}" />
+                                <Button x:Name="FlyoutAsmBtn" Grid.Column="1" Content="Ambient" HorizontalAlignment="Stretch" Click="OnAsmClick" Style="{StaticResource SegmentButtonStyle}" />
+                                <Button x:Name="FlyoutOffBtn" Grid.Column="2" Content="Off" HorizontalAlignment="Stretch" Click="OnOffClick" Style="{StaticResource SegmentButtonStyle}" />
+                            </Grid>
+                        </Border>
 
                         <StackPanel x:Name="FlyoutLevelPanel" Spacing="4" Visibility="Collapsed">
                             <Grid>

@@ -63,3 +63,19 @@ Decisions and limits
 | Pre-release tags (`vX.Y.Z-beta.N`) published as GitHub pre-releases so they never become "latest" | In `ci.yml`; **untested** until a tag is pushed |
 | Landing page | **Not done**: the existing Download Page is not in this branch, and a Windows page needs real Windows screenshots, which do not exist yet |
 | Pre-release tag | **Not cut**: a tag also runs the macOS release job from this branch; needs the owner's go |
+
+## Phase 6: crisp, Fluent, responsive (code done; looks unverified)
+
+A startup crash (`0xc000027b` in `Microsoft.UI.Xaml.dll`, no managed trace) hit the Phase 4/5 build. Two suspects were reverted together (`RequestedTheme` set in code before `InitializeComponent`, and `UISettings` created in the `App` constructor), so the exact cause is **not confirmed**.
+
+| Item | Where | Check |
+|---|---|---|
+| One type scale (12/14/16/20), 4px spacing grid, radii 4/8 (999 for circles) | all view XAML, the theme file, the C# that builds UI | `UiScaleTests` fails on any value off the scale; mutation-checked |
+| Flat surfaces: solid card fill, no gradient, no hairline on tracks and chips, 40px segment and capsule buttons | `MidnightBlueTheme.xaml` | Look: **not tested** |
+| "Follow Windows" is the default theme (Windows 11 neutrals, stock blue accent; the system accent colour is not read) | `Palette.FluentDark/FluentLight`, `Palette.Resolve` | `PaletteTests` contrast for both. Look: **not tested**. Anyone whose saved settings say `midnight` keeps it |
+| Mica is the default material, solid fallback | `AppSettingsData.Material` | **Not tested** |
+| Two columns at 800px or wider, one column below | `MainWindow.ApplyLayout` | **Not tested**. The window was already resizable; no minimum size is enforced |
+| Hero glow disc removed | `MainWindow.xaml` | Look: **not tested** |
+| Tray flyout: segmented control like the main window, height measured from content | `TrayFlyoutWindow` | **Not tested**: falls back to the old fixed heights before first layout |
+
+Not done: settings regrouping (they already have Appearance and Global hotkeys headings; hotkey registration already reports failure), sharper hero art (the PNGs are 270 to 409px tall shown at 154 DIP, so sharp up to about 175% scale; larger needs new source art), the system accent colour.

@@ -5,7 +5,7 @@ namespace SonyHub.Tests;
 
 public class PaletteTests
 {
-    public static IEnumerable<object[]> All => new[] { Palette.Midnight, Palette.Signature, Palette.Graphite, Palette.Light, Palette.HighContrast }
+    public static IEnumerable<object[]> All => new[] { Palette.Midnight, Palette.Signature, Palette.Graphite, Palette.Light, Palette.FluentDark, Palette.FluentLight, Palette.HighContrast }
         .Select(p => new object[] { p });
 
     [Fact]
@@ -58,11 +58,11 @@ public class PaletteTests
     [Theory]
     [InlineData("light", false, false, "light")]
     [InlineData("SIGNATURE", true, false, "signature")]
-    [InlineData("system", true, false, "light")]
-    [InlineData("system", false, false, "midnight")]
+    [InlineData("system", true, false, "fluent-light")]
+    [InlineData("system", false, false, "fluent-dark")]
     [InlineData("midnight", true, true, "highcontrast")]   // high contrast beats the user's choice
-    [InlineData("nonsense", false, false, "midnight")]
-    [InlineData(null, false, false, "midnight")]
+    [InlineData("nonsense", false, false, "fluent-dark")]
+    [InlineData(null, true, false, "fluent-light")]
     public void Resolve_PicksTheRightPalette(string? setting, bool windowsLight, bool highContrast, string expectedId) =>
         Assert.Equal(expectedId, Palette.Resolve(setting, windowsLight, highContrast).Id);
 }

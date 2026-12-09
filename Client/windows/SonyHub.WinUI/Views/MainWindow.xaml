@@ -30,7 +30,7 @@
         </tb:TaskbarIcon>
 
         <!-- Custom Midnight Navy Titlebar -->
-        <Grid x:Name="TitleBarGrid" Padding="20,0,148,0" VerticalAlignment="Stretch" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1">
+        <Grid x:Name="TitleBarGrid" Padding="20,0,148,0" VerticalAlignment="Stretch">
             <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                 <TextBlock Text="Sony Hub" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
                 <Border
@@ -120,12 +120,16 @@
                 <!-- Connected Two-Column Studio Layout -->
                 <Grid x:Name="ConnectedContent" ColumnSpacing="16" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="350" />
+                        <ColumnDefinition Width="360" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
                     <!-- LEFT COLUMN: Device Hero + Noise Control + Listening Mode -->
-                    <StackPanel Spacing="16">
+                    <StackPanel x:Name="LeftColumn" Spacing="16">
                         <!-- Device Hero + Colorways + Telemetry -->
                         <Border Style="{StaticResource ConsoleCardStyle}">
                             <StackPanel Spacing="12">
@@ -142,7 +146,6 @@
                                 </Grid>
 
                                 <Grid Height="164">
-                                    <Ellipse Width="176" Height="176" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{StaticResource AccentSoftBrush}" />
                                     <Image x:Name="HeroDeviceImage" AutomationProperties.AccessibilityView="Raw" Height="154" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Grid>
 
@@ -237,7 +240,7 @@
                     </StackPanel>
 
                     <!-- RIGHT COLUMN: Equalizer + Multipoint + Settings -->
-                    <StackPanel Grid.Column="1" Spacing="16">
+                    <StackPanel x:Name="RightColumn" Grid.Column="1" Spacing="16">
                         <!-- Equalizer -->
                         <Border x:Name="EqualizerCard" Style="{StaticResource ConsoleCardStyle}" Visibility="Collapsed">
                             <Grid>

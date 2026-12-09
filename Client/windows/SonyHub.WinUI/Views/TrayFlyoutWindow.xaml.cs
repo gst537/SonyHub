@@ -88,10 +88,19 @@ public sealed partial class TrayFlyoutWindow : Window
     private void PositionNearTaskbar()
     {
         const int width = 368;
-        int height = _vm.Connected ? 470 : 210;
-
         var display = DisplayArea.GetFromWindowId(_appWindow.Id, DisplayAreaFallback.Primary);
         RectInt32 work = display.WorkArea;
+
+        // Size to the content (the cards that show depend on the headphones); fall back to fixed sizes before the first layout.
+        int height = _vm.Connected ? 470 : 210;
+        double scale = RootBorder.XamlRoot?.RasterizationScale ?? 0;
+        if (scale > 0)
+        {
+            RootBorder.Measure(new Windows.Foundation.Size(width / scale, double.PositiveInfinity));
+            int measured = (int)Math.Ceiling(RootBorder.DesiredSize.Height * scale);
+            if (measured > 0) height = Math.Min(measured, work.Height - 24);
+        }
+
         int x = work.X + work.Width - width - 12;
         int y = work.Y + work.Height - height - 12;
         _appWindow.MoveAndResize(new RectInt32(x, y, width, height));

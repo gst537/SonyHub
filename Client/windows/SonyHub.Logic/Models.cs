@@ -123,9 +123,9 @@ public sealed class AppSettingsData
     public bool KeepSpeakToChatOff { get; set; } = true;
     public bool LaunchAtStartup { get; set; } = false;
     /// <summary>"midnight" (default), "signature", "graphite", "light" or "system". Read once at launch.</summary>
-    public string Theme { get; set; } = "midnight";
+    public string Theme { get; set; } = Palette.FollowWindows;
     /// <summary>"solid" (default) or "mica". Read once at launch.</summary>
-    public string Material { get; set; } = "solid";
+    public string Material { get; set; } = "mica";
     public bool NotifyOnConnect { get; set; } = false;
     public bool TrayTipDismissed { get; set; } = false;
     public string HotkeyCycleAnc { get; set; } = "Ctrl+Shift+Alt+A";

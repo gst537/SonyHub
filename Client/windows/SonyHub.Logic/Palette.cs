@@ -39,6 +39,18 @@ public sealed record Palette(
         0xB6C0CE, 0xE2E7EF, 0x0F172A, 0x475569, 0x94A3B8,
         0x0369A1, 0x0C4A6E, 0x2563EB, 0x1D4ED8, 0x94A3B8, 0xC62828);
 
+    // Windows 11 neutrals with the stock Windows blue. The system accent is not read: an arbitrary accent (yellow, say)
+    // could not be guaranteed readable under white text, and the contrast tests need fixed colours.
+    public static readonly Palette FluentDark = new("fluent-dark", "Windows (dark)", false,
+        0x202020, 0x2B2B2B, 0x252525, 0x3A3A3A, 0x333333, 0x2A2A2A, 0x272727,
+        0x4D4D4D, 0x1A1A1A, 0xFFFFFF, 0xC5C5C5, 0x8A8A8A,
+        0x60CDFF, 0x99EBFF, 0x0067C0, 0x1975C5, 0x5A5A5A, 0xFF99A4);
+
+    public static readonly Palette FluentLight = new("fluent-light", "Windows (light)", true,
+        0xF3F3F3, 0xFFFFFF, 0xFAFAFA, 0xE0E0E0, 0xF5F5F5, 0xEBEBEB, 0xF0F0F0,
+        0xC8C8C8, 0xE6E6E6, 0x1A1A1A, 0x5F5F5F, 0x8A8A8A,
+        0x005A9E, 0x003E92, 0x0067C0, 0x005A9E, 0xA0A0A0, 0xC42B1C);
+
     /// <summary>Used automatically when Windows high contrast is on. A fixed approximation: it does not read the user's own contrast-theme colours.</summary>
     public static readonly Palette HighContrast = new("highcontrast", "High contrast", false,
         0x000000, 0x000000, 0x0A0A0A, 0x666666, 0x1A1A1A, 0x333333, 0x111111,
@@ -53,8 +65,9 @@ public sealed record Palette(
     public static Palette Resolve(string? setting, bool windowsIsLight, bool highContrast)
     {
         if (highContrast) return HighContrast;
-        if (string.Equals(setting, FollowWindows, StringComparison.OrdinalIgnoreCase)) return windowsIsLight ? Light : Midnight;
-        return Choosable.FirstOrDefault(p => string.Equals(p.Id, setting, StringComparison.OrdinalIgnoreCase)) ?? Midnight;
+        var chosen = Choosable.FirstOrDefault(p => string.Equals(p.Id, setting, StringComparison.OrdinalIgnoreCase));
+        // "Follow Windows" is also what an empty or unknown setting means.
+        return chosen ?? (windowsIsLight ? FluentLight : FluentDark);
     }
 
     /// <summary>Midnight RGB → this palette's RGB, for every slot. Replacing by value is why Midnight's slots must all differ.</summary>
