@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using SonyHub.Logic;
+using SonyHub.WinUI.Services;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Windows.Graphics;
@@ -33,6 +34,9 @@ public sealed partial class TrayFlyoutWindow : Window
         _syncing = true;
         InitializeComponent();
         _syncing = false;
+        RootBorder.RequestedTheme = ThemeService.ElementTheme;
+        // Keyboard users can dismiss the flyout without reaching for the mouse.
+        RootBorder.KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Escape) HideFlyout(); };
 
         IntPtr hwnd = WindowNative.GetWindowHandle(this);
         WindowId winId = Win32Interop.GetWindowIdFromWindow(hwnd);
@@ -52,7 +56,8 @@ public sealed partial class TrayFlyoutWindow : Window
         {
             int round = 2; // DWMWCP_ROUND
             DwmSetWindowAttribute(hwnd, 33, ref round, sizeof(int));
-            int borderColor = 0x003B291E; // #1E293B in COLORREF (0x00BBGGRR)
+            uint b = ThemeService.Current.Border;
+            int borderColor = (int)(((b & 0xFF) << 16) | (b & 0xFF00) | ((b >> 16) & 0xFF)); // RGB -> COLORREF 0x00BBGGRR
             DwmSetWindowAttribute(hwnd, 34, ref borderColor, sizeof(int));
         }
         catch { }

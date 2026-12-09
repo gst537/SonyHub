@@ -59,6 +59,9 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         _syncing = false;
 
+        RootGrid.RequestedTheme = ThemeService.ElementTheme;
+        ApplyMaterial();
+
         IntPtr hwnd = WindowNative.GetWindowHandle(this);
         WindowId winId = Win32Interop.GetWindowIdFromWindow(hwnd);
         _appWindow = AppWindow.GetFromWindowId(winId);
@@ -84,7 +87,7 @@ public sealed partial class MainWindow : Window
             var tb = _appWindow.TitleBar;
             tb.ButtonBackgroundColor = Colors.Transparent;
             tb.ButtonInactiveBackgroundColor = Colors.Transparent;
-            tb.ButtonForegroundColor = Color.FromArgb(0xFF, 0xED, 0xED, 0xED);
+            tb.ButtonForegroundColor = ThemeService.ToColor(ThemeService.Current.Text);
         }
 
         _flyoutWindow = new TrayFlyoutWindow(_vm, ShowAndActivate, _exitApp);
@@ -145,6 +148,11 @@ public sealed partial class MainWindow : Window
             HotkeyAncBox.Text = _vm.Settings.HotkeyCycleAnc;
             HotkeyVoiceBox.Text = _vm.Settings.HotkeyToggleVoice;
             StartupToggle.IsOn = StartupService.IsEnabled();
+            ThemeCombo.ItemsSource = ThemeChoices.Select(t => t.Label).ToList();
+            ThemeCombo.SelectedIndex = Math.Max(0, Array.FindIndex(ThemeChoices, t => t.Id == _vm.Settings.Theme));
+            MaterialCombo.ItemsSource = new[] { "Solid", "Mica" };
+            MaterialCombo.SelectedIndex = _vm.Settings.Material == "mica" ? 1 : 0;
+            NotifyConnectToggle.IsOn = _vm.Settings.NotifyOnConnect;
             KeepS2COffToggle.IsOn = _vm.KeepSpeakToChatOff;
             MockBadge.Visibility = _vm.IsMockMode ? Visibility.Visible : Visibility.Collapsed;
         }
@@ -186,6 +194,7 @@ public sealed partial class MainWindow : Window
         {
             ErrorBannerText.Text = _vm.ErrorMessage ?? "";
             ErrorBanner.Visibility = string.IsNullOrEmpty(_vm.ErrorMessage) ? Visibility.Collapsed : Visibility.Visible;
+            TrayTipBanner.Visibility = _vm.ShowTrayTip ? Visibility.Visible : Visibility.Collapsed;
             if (_vm.UpdateTag is { } tag && _vm.UpdateUrl is { } url)
             {
                 UpdateBannerText.Text = $"Sony Hub {tag} is available.";
@@ -385,8 +394,8 @@ public sealed partial class MainWindow : Window
                 Height = 16,
                 Fill = new SolidColorBrush(Color.FromArgb(0xFF, r, g, b)),
                 Stroke = new SolidColorBrush(selected
-                    ? Color.FromArgb(0xFF, 0x38, 0xBD, 0xF8)
-                    : Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF)),
+                    ? ThemeService.Brush("AccentBrush").Color
+                    : ThemeService.Brush("CardBorderBrush").Color),
                 StrokeThickness = selected ? 2.5 : 1,
             };
 
@@ -754,6 +763,44 @@ public sealed partial class MainWindow : Window
     {
         if (_syncing || AutoPowerOffCombo.SelectedIndex < 0) return;
         _vm.SetAutoPowerOff(AutoPowerOffCombo.SelectedIndex);
+    }
+
+    private static readonly (string Id, string Label)[] ThemeChoices =
+    {
+        ("midnight", "Midnight Blue"), ("signature", "Sony Signature"), ("graphite", "Studio Graphite"),
+        ("light", "Light"), (Palette.FollowWindows, "Follow Windows"),
+    };
+
+    private void OnThemeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncing || ThemeCombo.SelectedIndex < 0) return;
+        _vm.Settings.Theme = ThemeChoices[ThemeCombo.SelectedIndex].Id;
+        _settingsStore.Save(_vm.Settings);
+    }
+
+    private void OnMaterialChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncing || MaterialCombo.SelectedIndex < 0) return;
+        _vm.Settings.Material = MaterialCombo.SelectedIndex == 1 ? "mica" : "solid";
+        _settingsStore.Save(_vm.Settings);
+    }
+
+    private void OnNotifyConnectToggled(object sender, RoutedEventArgs e)
+    {
+        if (_syncing) return;
+        _vm.Settings.NotifyOnConnect = NotifyConnectToggle.IsOn;
+        _settingsStore.Save(_vm.Settings);
+    }
+
+    private void OnDismissTrayTipClick(object sender, RoutedEventArgs e) => _vm.DismissTrayTip();
+
+    /// <summary>Mica shows through only when the page background is translucent, so tint it instead of covering it.</summary>
+    private void ApplyMaterial()
+    {
+        if (_vm.Settings.Material != "mica" || !Microsoft.UI.Composition.SystemBackdrops.MicaController.IsSupported()) return;
+        SystemBackdrop = new MicaBackdrop();
+        var bg = ThemeService.Brush("AppBackgroundBrush").Color;
+        RootGrid.Background = new SolidColorBrush(Color.FromArgb(0xB8, bg.R, bg.G, bg.B));
     }
 
     private void OnStartupToggled(object sender, RoutedEventArgs e)

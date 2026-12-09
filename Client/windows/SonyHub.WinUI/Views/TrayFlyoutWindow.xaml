@@ -6,7 +6,6 @@
 
     <Border
         x:Name="RootBorder"
-        RequestedTheme="Dark"
         Background="{StaticResource AppBackgroundBrush}"
         BorderBrush="{StaticResource CardBorderBrush}"
         BorderThickness="1"

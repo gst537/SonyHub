@@ -6,7 +6,7 @@
     xmlns:views="using:SonyHub.WinUI.Views"
     Title="Sony Hub">
 
-    <Grid Background="{StaticResource AppBackgroundBrush}" RequestedTheme="Dark">
+    <Grid x:Name="RootGrid" Background="{StaticResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="44" />
             <RowDefinition Height="*" />
@@ -35,8 +35,8 @@
                 <TextBlock Text="Sony Hub" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
                 <Border
                     x:Name="MockBadge"
-                    Background="#2238BDF8"
-                    BorderBrush="#5538BDF8"
+                    Background="{StaticResource AccentSoftBrush}"
+                    BorderBrush="{StaticResource AccentRingBrush}"
                     BorderThickness="1"
                     CornerRadius="999"
                     Padding="8,2"
@@ -70,6 +70,18 @@
                         <TextBlock x:Name="ErrorBannerText" FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" TextWrapping="Wrap" />
                         <Button Content="Copy diagnostics" Style="{StaticResource CapsuleButtonStyle}" Click="OnCopyDiagnosticsClick" />
                     </StackPanel>
+                </Border>
+
+                <!-- First-run tip: where the tray icon went -->
+                <Border x:Name="TrayTipBanner" Style="{StaticResource ConsoleCardStyle}" Padding="12,8" Visibility="Collapsed">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Sony Hub lives in the system tray. If you can't see its icon, click the ^ arrow in the taskbar and drag the icon out to keep it visible." FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource PrimaryTextBrush}" />
+                        <Button Grid.Column="1" Content="Got it" Style="{StaticResource CapsuleButtonStyle}" Click="OnDismissTrayTipClick" />
+                    </Grid>
                 </Border>
 
                 <!-- Update available -->
@@ -130,14 +142,7 @@
                                 </Grid>
 
                                 <Grid Height="164">
-                                    <Ellipse Width="176" Height="176" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <Ellipse.Fill>
-                                            <RadialGradientBrush>
-                                                <GradientStop Color="#4438BDF8" Offset="0.0" />
-                                                <GradientStop Color="#0038BDF8" Offset="1.0" />
-                                            </RadialGradientBrush>
-                                        </Ellipse.Fill>
-                                    </Ellipse>
+                                    <Ellipse Width="176" Height="176" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{StaticResource HeroGlowBrush}" />
                                     <Image x:Name="HeroDeviceImage" AutomationProperties.AccessibilityView="Raw" Height="154" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Grid>
 
@@ -270,7 +275,7 @@
 
                                 <Border
                                     x:Name="EqLockedOverlay"
-                                    Background="#CC090D16"
+                                    Background="{StaticResource OverlayBrush}"
                                     CornerRadius="12"
                                     Padding="20"
                                     Visibility="Collapsed">
@@ -338,6 +343,18 @@
                                 </Grid>
 
                                 <Border Height="1" Background="{StaticResource CardBorderBrush}" Margin="0,4" />
+
+                                <TextBlock Text="Appearance" Style="{StaticResource SectionLabelStyle}" />
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="ThemeCombo" Header="Theme" HorizontalAlignment="Stretch" SelectionChanged="OnThemeChanged" />
+                                    <ComboBox x:Name="MaterialCombo" Grid.Column="1" Header="Window material" HorizontalAlignment="Stretch" SelectionChanged="OnMaterialChanged" />
+                                </Grid>
+                                <TextBlock x:Name="AppearanceNote" Text="Theme and material apply the next time Sony Hub starts." FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                <ToggleSwitch x:Name="NotifyConnectToggle" Header="Notify when headphones connect" Toggled="OnNotifyConnectToggled" />
 
                                 <TextBlock Text="Global hotkeys" Style="{StaticResource SectionLabelStyle}" />
                                 <Grid ColumnSpacing="8">

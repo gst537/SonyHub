@@ -89,6 +89,15 @@
     <SolidColorBrush x:Key="SelectedFillBrush" Color="#2563EB" />
     <SolidColorBrush x:Key="DangerBrush" Color="#E5484D" />
     <SolidColorBrush x:Key="DangerBgBrush" Color="#26E5484D" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#2238BDF8" />
+    <SolidColorBrush x:Key="AccentBorderBrush" Color="#4438BDF8" />
+    <SolidColorBrush x:Key="AccentRingBrush" Color="#5538BDF8" />
+    <RadialGradientBrush x:Key="HeroGlowBrush">
+        <GradientStop Color="#4438BDF8" Offset="0.0" />
+        <GradientStop Color="#0038BDF8" Offset="1.0" />
+    </RadialGradientBrush>
+    <SolidColorBrush x:Key="OverlayBrush" Color="#CC090D16" />
+    <SolidColorBrush x:Key="CompactSurfaceBrush" Color="#0E1525" />
 
     <!-- Eliminate WinUI 3 default white/black double focus rectangles -->
     <SolidColorBrush x:Key="FocusVisualPrimaryBrush" Color="#38BDF8" />
@@ -166,7 +175,7 @@
     </Style>
 
     <Style x:Key="CompactCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="#0E1525" />
+        <Setter Property="Background" Value="{StaticResource CompactSurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="12" />
@@ -224,13 +233,13 @@
     <Style x:Key="ActiveSegmentButtonStyle" TargetType="Button" BasedOn="{StaticResource SegmentButtonStyle}">
         <Setter Property="Background" Value="{StaticResource SelectedFillBrush}" />
         <Setter Property="Foreground" Value="#FFFFFF" />
-        <Setter Property="BorderBrush" Value="#4438BDF8" />
+        <Setter Property="BorderBrush" Value="{StaticResource AccentBorderBrush}" />
     </Style>
 
     <Style x:Key="PrimaryCapsuleButtonStyle" TargetType="Button" BasedOn="{StaticResource CapsuleButtonStyle}">
         <Setter Property="Background" Value="{StaticResource SelectedFillBrush}" />
         <Setter Property="Foreground" Value="#FFFFFF" />
-        <Setter Property="BorderBrush" Value="#4438BDF8" />
+        <Setter Property="BorderBrush" Value="{StaticResource AccentBorderBrush}" />
     </Style>
 
     <Style x:Key="SwatchButtonStyle" TargetType="Button">

@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using SonyHub.Logic;
+using SonyHub.WinUI.Services;
 using Windows.Foundation;
 using Windows.UI;
 using Path = Microsoft.UI.Xaml.Shapes.Path;
@@ -23,9 +24,9 @@ public sealed class EqualizerCurveControl : Grid
     public EqualizerCurveControl()
     {
         Height = 96;
-        Background = new SolidColorBrush(Color.FromArgb(0x59, 0x00, 0x00, 0x00));
+        Background = ThemeService.Brush("TrackBrush");
         CornerRadius = new CornerRadius(10);
-        BorderBrush = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
+        BorderBrush = ThemeService.Brush("CardBorderBrush");
         BorderThickness = new Thickness(1);
         Children.Add(_canvas);
         SizeChanged += (_, _) =>
@@ -64,7 +65,7 @@ public sealed class EqualizerCurveControl : Grid
             X2 = w - padX,
             Y1 = midY,
             Y2 = midY,
-            Stroke = new SolidColorBrush(Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF)),
+            Stroke = ThemeService.Tint("SecondaryTextBrush", 0.35),
             StrokeThickness = 1,
             StrokeDashArray = new DoubleCollection { 4, 4 },
         });
@@ -109,8 +110,9 @@ public sealed class EqualizerCurveControl : Grid
             StartPoint = new Point(0, 0),
             EndPoint = new Point(0, 1),
         };
-        fillBrush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(0x45, 0x38, 0xBD, 0xF8), Offset = 0.0 });
-        fillBrush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(0x00, 0x38, 0xBD, 0xF8), Offset = 1.0 });
+        Color accent = ThemeService.Brush("AccentBrush").Color;
+        fillBrush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(0x45, accent.R, accent.G, accent.B), Offset = 0.0 });
+        fillBrush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(0x00, accent.R, accent.G, accent.B), Offset = 1.0 });
 
         var fillGeo = new PathGeometry();
         fillGeo.Figures.Add(fillFigure);
@@ -121,12 +123,12 @@ public sealed class EqualizerCurveControl : Grid
         _canvas.Children.Add(new Path
         {
             Data = strokeGeo,
-            Stroke = new SolidColorBrush(Color.FromArgb(0xFF, 0x38, 0xBD, 0xF8)),
+            Stroke = new SolidColorBrush(accent),
             StrokeThickness = 2.2,
             StrokeLineJoin = PenLineJoin.Round,
         });
 
-        var dotBrush = new SolidColorBrush(Color.FromArgb(0xFF, 0x38, 0xBD, 0xF8));
+        var dotBrush = new SolidColorBrush(accent);
         var dotCenter = new SolidColorBrush(Colors.White);
         foreach (var pt in pts)
         {
