@@ -63,7 +63,8 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "dist/Sony-Hub-${TAG}-macOS-Universal.zip" "dist/Sony-Hub-${TAG}-macOS-Universal.dmg" --clobber
           else
-            gh release create "$TAG" "dist/Sony-Hub-${TAG}-macOS-Universal.zip" "dist/Sony-Hub-${TAG}-macOS-Universal.dmg" --title "Sony Hub $TAG" --generate-notes
+            PRE=""; [[ "$TAG" == *-* ]] && PRE="--prerelease"
+            gh release create "$TAG" "dist/Sony-Hub-${TAG}-macOS-Universal.zip" "dist/Sony-Hub-${TAG}-macOS-Universal.dmg" --title "Sony Hub $TAG" --generate-notes $PRE
           fi
 
   windows-core:
@@ -196,7 +197,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # The macOS job may create the release at the same moment; whoever loses the race just uploads.
-          gh release create "$SH_TAG" --title "Sony Hub $SH_TAG" --generate-notes || true
+          # A tag with a suffix (v0.1.0-beta.1) is a pre-release, so it never becomes "latest".
+          PRE=""; [[ "$SH_TAG" == *-* ]] && PRE="--prerelease"
+          gh release create "$SH_TAG" --title "Sony Hub $SH_TAG" --generate-notes $PRE || true
           gh release upload "$SH_TAG" release/* --clobber
 
   winget-manifest:
