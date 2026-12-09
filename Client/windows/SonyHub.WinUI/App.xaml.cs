@@ -28,11 +28,7 @@ public partial class App : Application
         {
             LogCrash("AppDomain UnhandledException", e.ExceptionObject as Exception);
         };
-        // The palette is chosen once per launch: RequestedTheme can only be set before the app's resources load.
-        var palette = ThemeService.Choose(new JsonSettingsStore().Load());
-        RequestedTheme = palette.IsLight ? ApplicationTheme.Light : ApplicationTheme.Dark;
         InitializeComponent();
-        ThemeService.Apply(this, palette);
     }
 
     private static void LogCrash(string kind, Exception? ex)
@@ -64,6 +60,10 @@ public partial class App : Application
             Environment.Exit(0);
             return;
         }
+
+        // Chosen once per launch, before any window. App.xaml stays Dark (setting RequestedTheme in code crashed
+        // startup); Light flips the window roots instead.
+        ThemeService.Apply(this, ThemeService.Choose(new JsonSettingsStore().Load()));
 
         string[] cliArgs = Environment.GetCommandLineArgs();
         bool useMock = cliArgs.Any(a => string.Equals(a, "--mock", StringComparison.OrdinalIgnoreCase));

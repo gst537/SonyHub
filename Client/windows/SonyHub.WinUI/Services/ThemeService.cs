@@ -13,9 +13,13 @@ internal static class ThemeService
 
     public static Palette Choose(AppSettingsData settings)
     {
-        bool windowsLight = new UISettings().GetColorValue(UIColorType.Background).R > 128;
-        bool highContrast = new AccessibilitySettings().HighContrast;
-        return Palette.Resolve(settings.Theme, windowsLight, highContrast);
+        try
+        {
+            bool windowsLight = settings.Theme == Palette.FollowWindows && new UISettings().GetColorValue(UIColorType.Background).R > 128;
+            bool highContrast = new AccessibilitySettings().HighContrast;
+            return Palette.Resolve(settings.Theme, windowsLight, highContrast);
+        }
+        catch { return Palette.Midnight; }
     }
 
     /// <summary>Call after the app's resources are loaded and before any window exists.</summary>
