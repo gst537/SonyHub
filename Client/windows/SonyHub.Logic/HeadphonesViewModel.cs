@@ -50,6 +50,16 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
     public bool IsMockMode { get; }
     public AppSettingsData Settings => _settings;
 
+    /// <summary>Windows 11 tucks new tray icons into the overflow; say so once so nobody thinks the app did not start.</summary>
+    public bool ShowTrayTip => !_settings.TrayTipDismissed;
+
+    public void DismissTrayTip()
+    {
+        _settings.TrayTipDismissed = true;
+        _settingsStore.Save(_settings);
+        OnPropertyChanged(nameof(ShowTrayTip));
+    }
+
     private bool _connected;
     private (string Tag, string Url)? _update;
     public string? UpdateTag => _update?.Tag;
