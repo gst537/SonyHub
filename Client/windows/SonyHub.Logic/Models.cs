@@ -27,6 +27,13 @@ public enum BgmRoomSize
 
 public sealed record DeviceEntry(string Name, string Mac, bool Connected, bool LooksLikeSony);
 
+public enum DeviceKind
+{
+    Other = 0,
+    Computer = 1,
+    Phone = 2,
+}
+
 public sealed record PairedDeviceInfo(
     string Name,
     string Address,
@@ -36,6 +43,15 @@ public sealed record PairedDeviceInfo(
     bool IsThisPc)
 {
     public bool Connected => Slot != 0;
+
+    // Major device class is bits 8-12 of the class of device (1 = computer, 2 = phone). "Not reported" (-1) and the
+    // all-ones value a headset sends for a paired-but-disconnected device both land on class 31, so they fall to Other.
+    public DeviceKind Kind => ((ClassOfDevice >> 8) & 0x1F) switch
+    {
+        1 => DeviceKind.Computer,
+        2 => DeviceKind.Phone,
+        _ => DeviceKind.Other,
+    };
 }
 
 public sealed record DeviceStateSnapshot
