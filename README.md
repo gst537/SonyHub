@@ -12,6 +12,7 @@
 <p>
   <a href="https://gst537.github.io/SonyHub/">Download Page</a> &nbsp;&middot;&nbsp;
   <a href="#install">Install</a> &nbsp;&middot;&nbsp;
+  <a href="#windows-beta">Windows (Beta)</a> &nbsp;&middot;&nbsp;
   <a href="#features">Features</a> &nbsp;&middot;&nbsp;
   <a href="#supported-models">Supported Models</a> &nbsp;&middot;&nbsp;
   <a href="#keyboard-shortcuts">Shortcuts</a> &nbsp;&middot;&nbsp;
@@ -67,6 +68,53 @@ cd SonyHub
 ```
 
 > **Requirements:** macOS 12.0 (Monterey) or later, Apple Silicon or Intel Mac. Building from source requires Xcode (14+). Ensure your Sony headphones or earbuds are paired in macOS System Settings > Bluetooth before opening the app.
+
+---
+
+## Windows (Beta)
+
+Sony Hub also runs on Windows 10 (1809+) and Windows 11 as a native WinUI 3 app, on the same C++ protocol core as the Mac app.
+
+> **Beta status — testers wanted.** The Windows build is covered by automated tests and CI on x64 and ARM64, and has been run end to end only against a built-in simulator of a WH-1000XM6. It has **not yet been verified against real headphones**. If you try it, please open a [Windows bug report](https://github.com/gst537/SonyHub/issues/new?template=windows_bug_report.md) and tell us the model, even when it works.
+
+### Install
+
+Download from **[GitHub Releases](https://github.com/gst537/SonyHub/releases)** (the beta is listed as a *pre-release*):
+
+| File | Use it for |
+| --- | --- |
+| `Sony-Hub-v<version>-Windows-x64-Setup.exe` | Most PCs. Per-user install, no administrator prompt, upgrades in place. |
+| `Sony-Hub-v<version>-Windows-arm64-Setup.exe` | Windows on ARM (Snapdragon PCs, Parallels/VMware on Apple silicon). |
+| `Sony-Hub-v<version>-Windows-<arch>-Portable.zip` | No installer: unzip anywhere and run `SonyHub.exe`. |
+
+> **SmartScreen:** the build is not code-signed yet, so Windows shows "Windows protected your PC" on first run. Click **More info → Run anyway**.
+
+### Before you connect
+
+1. Pair the headphones in **Windows Settings → Bluetooth & devices**.
+2. Close **Sony Sound Connect** on your phone. The headphones accept only one control app at a time; if a phone holds the channel, Sony Hub shows "Couldn't open the control channel".
+
+### Using it
+
+- Sony Hub lives in the system tray. Click the icon for quick controls; **Shift + click** cycles noise control. Windows 11 may hide new tray icons under the **^** arrow: drag it out to keep it visible.
+- Global hotkeys (changeable in Settings): `Ctrl` `Shift` `Alt` `A` cycles noise control, `Ctrl` `Shift` `Alt` `V` toggles Voice Focus.
+- Settings has five themes (Midnight Blue, Sony Signature, Studio Graphite, Light, Follow Windows), an optional Mica window material, and an optional toast when the headphones connect. Theme and material apply the next time the app starts. Windows high-contrast mode is detected automatically.
+- Something wrong? Click **Copy diagnostics** (in the red error banner) and paste it into your bug report.
+
+Differences from the Mac app: no Connection Notch HUD (use the connect toast instead), and the quick controls are a tray flyout instead of a menu-bar popover.
+
+### Build from source (Windows)
+
+Requires Visual Studio 2022 (C++ desktop workload, Windows SDK), CMake and the .NET 8 SDK:
+
+```powershell
+cmake -S Client/windows -B build-win-x64 -A x64
+cmake --build build-win-x64 --config Release
+ctest --test-dir build-win-x64 -C Release --output-on-failure
+dotnet test Client/windows/SonyHub.Tests/SonyHub.Tests.csproj -c Release
+```
+
+`.github/workflows/ci.yml` has the full WinUI publish command, and `Client/windows/PHASES.md` records what is and is not tested.
 
 ---
 

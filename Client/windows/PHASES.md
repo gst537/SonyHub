@@ -42,13 +42,24 @@ Decisions and limits
 - **No Store/MSIX**: untested with Winsock Bluetooth.
 - A banner link only opens `https://github.com/gst537/SonyHub/...` URLs; it never downloads or runs anything.
 
-## Phase 4: premium polish (partial, by decision)
+## Phase 4: premium polish (code done; looks unverified)
 
-Done: **screen-reader names**. The app had no `AutomationProperties` at all. Now every slider, combo box, toggle, button, text box and image in `MainWindow.xaml` and `TrayFlyoutWindow.xaml` has an accessible name or is marked decorative; the code-built EQ band sliders are named "<freq> equalizer band"; the device-row icons are decorative.
-- Tested by `AccessibilityTests`, which parses both XAML files as XML and fails on any unnamed input control or unnamed non-decorative image (it failed on 7 real gaps before the fix).
-- **Not tested**: what Narrator actually says, and that the code-built names/flags take effect (test sees XAML only). Known gap: the ten-band EQ sliders run 0–12 internally, so Narrator reads "6" for 0 dB.
+| Item | Where | Tested by |
+|---|---|---|
+| Screen-reader names on every control; decorative icons/images hidden from Narrator | XAML + `MainWindow.xaml.cs` | `AccessibilityTests` (XML parse; failed on 7 real gaps before the fix). Narrator output: **not tested**. Known gap: ten-band EQ sliders read 0–12, so 0 dB is announced "6" |
+| Five themes (Midnight Blue, Sony Signature, Studio Graphite, Light, Follow Windows), chosen at launch | `SonyHub.Logic/Palette.cs`, `Services/ThemeService.cs` (recolours the Midnight resources by value), Settings → Appearance | `PaletteTests`: contrast (WCAG) for text, secondary text, accent text and the selected-fill label on every palette; theme resolution. `ThemeResourceTests`: no colour literals in views, every theme colour has a palette slot, every `StaticResource` resolves. **Not tested: how any non-Midnight theme looks** |
+| High contrast: detected at launch, switches to a black/white/yellow palette | `ThemeService.Choose` | Palette contrast (7:1 text) tested. **Not tested** with Windows contrast themes. It is a fixed approximation and ignores the user's own contrast colours |
+| Mica window material (optional, default Solid; tints the page background so Mica shows through) | `MainWindow.ApplyMaterial` | **Not tested**: needs Windows 11 to look at |
+| Toast when headphones connect (opt-in) instead of a banner window (a window would steal focus) | `Services/ConnectionToastService.cs` | **Not tested**: needs the app registered for notifications; falls back to doing nothing if it cannot |
+| First-run tip about the tray overflow arrow, dismissible, remembered | `HeadphonesViewModel.ShowTrayTip` | `TrayTipTests` (persists across a JSON round trip). Banner look: not tested |
+| Keyboard: Esc closes the tray flyout | `TrayFlyoutWindow` | **Not tested**. Wider keyboard pass (tab order, focus visuals) not done |
 
-Deliberately **not done**, with reasons:
-- **Follow system light/dark**: the brand is a fixed Midnight Blue matching the headphones (DESIGN.md); a light theme is a second design that cannot be reviewed without seeing it. Needs a decision, not code.
-- **Mica backdrop**: only visible if the window background becomes translucent, which changes the solid navy look; unverifiable without the VM.
-- **High-contrast mode, keyboard-navigation pass, extra themes on restart, first-run "pin the tray icon" tip, connection banner window**: each needs visual judgement in the VM; not built blind.
+## Phase 5: launch prep
+
+| Item | Status |
+|---|---|
+| README Windows (Beta) section, honest about the no-real-hardware status | Done |
+| Windows bug-report issue template (asks for diagnostics, model, arch) | Done |
+| Pre-release tags (`vX.Y.Z-beta.N`) published as GitHub pre-releases so they never become "latest" | In `ci.yml`; **untested** until a tag is pushed |
+| Landing page | **Not done**: the existing Download Page is not in this branch, and a Windows page needs real Windows screenshots, which do not exist yet |
+| Pre-release tag | **Not cut**: a tag also runs the macOS release job from this branch; needs the owner's go |
