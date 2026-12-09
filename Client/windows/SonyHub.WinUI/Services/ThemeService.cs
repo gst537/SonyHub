@@ -36,8 +36,6 @@ internal static class ThemeService
                 if (kv.Value is SolidColorBrush b && seen.Add(b)) b.Color = Map(b.Color);
                 else if (kv.Value is LinearGradientBrush g && seen.Add(g))
                     foreach (var stop in g.GradientStops) stop.Color = Map(stop.Color);
-                else if (kv.Value is RadialGradientBrush r && seen.Add(r))
-                    foreach (var stop in r.GradientStops) stop.Color = Map(stop.Color);
             }
             foreach (var t in d.ThemeDictionaries.Values)
                 if (t is ResourceDictionary rd) Recolour(rd);

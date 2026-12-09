@@ -92,10 +92,6 @@
     <SolidColorBrush x:Key="AccentSoftBrush" Color="#2238BDF8" />
     <SolidColorBrush x:Key="AccentBorderBrush" Color="#4438BDF8" />
     <SolidColorBrush x:Key="AccentRingBrush" Color="#5538BDF8" />
-    <RadialGradientBrush x:Key="HeroGlowBrush">
-        <GradientStop Color="#4438BDF8" Offset="0.0" />
-        <GradientStop Color="#0038BDF8" Offset="1.0" />
-    </RadialGradientBrush>
     <SolidColorBrush x:Key="OverlayBrush" Color="#CC090D16" />
     <SolidColorBrush x:Key="CompactSurfaceBrush" Color="#0E1525" />
 
