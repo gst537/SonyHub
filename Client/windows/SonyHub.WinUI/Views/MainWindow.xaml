@@ -138,7 +138,7 @@
                                             </RadialGradientBrush>
                                         </Ellipse.Fill>
                                     </Ellipse>
-                                    <Image x:Name="HeroDeviceImage" Height="154" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Image x:Name="HeroDeviceImage" AutomationProperties.AccessibilityView="Raw" Height="154" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Grid>
 
                                 <!-- Colorway Swatches -->
@@ -181,7 +181,7 @@
                                         <TextBlock Text="Ambient Sound Level" FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" />
                                         <TextBlock x:Name="AmbientLevelText" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
                                     </Grid>
-                                    <Slider x:Name="AmbientSlider" Maximum="20" Minimum="1" Value="1" StepFrequency="1" ValueChanged="OnAmbientSliderChanged" />
+                                    <Slider x:Name="AmbientSlider" AutomationProperties.Name="Ambient sound level" Maximum="20" Minimum="1" Value="1" StepFrequency="1" ValueChanged="OnAmbientSliderChanged" />
                                 </StackPanel>
 
                                 <ToggleSwitch x:Name="VoiceFocusToggle" Header="Focus on Voice" Toggled="OnVoiceFocusToggled" Visibility="Collapsed" />
@@ -226,7 +226,7 @@
                         <Border x:Name="VptCard" Style="{StaticResource ConsoleCardStyle}" Visibility="Collapsed">
                             <Grid>
                                 <TextBlock Text="Surround (VPT)" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
-                                <ComboBox x:Name="VptCombo" HorizontalAlignment="Right" MinWidth="160" SelectionChanged="OnVptChanged" />
+                                <ComboBox x:Name="VptCombo" AutomationProperties.Name="Surround (VPT)" HorizontalAlignment="Right" MinWidth="160" SelectionChanged="OnVptChanged" />
                             </Grid>
                         </Border>
                     </StackPanel>
@@ -264,7 +264,7 @@
                                             <TextBlock Text="Clear Bass" FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" />
                                             <TextBlock x:Name="ClearBassValueText" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
                                         </Grid>
-                                        <Slider x:Name="ClearBassSlider" Maximum="10" Minimum="-10" Value="0" StepFrequency="1" ValueChanged="OnClearBassChanged" />
+                                        <Slider x:Name="ClearBassSlider" AutomationProperties.Name="Clear Bass level" Maximum="10" Minimum="-10" Value="0" StepFrequency="1" ValueChanged="OnClearBassChanged" />
                                     </StackPanel>
                                 </StackPanel>
 

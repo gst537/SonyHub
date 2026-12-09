@@ -21,7 +21,7 @@
                         <ColumnDefinition Width="52" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Image x:Name="FlyoutDeviceImage" Width="52" Height="52" Stretch="Uniform" />
+                    <Image x:Name="FlyoutDeviceImage" AutomationProperties.AccessibilityView="Raw" Width="52" Height="52" Stretch="Uniform" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                         <TextBlock
                             x:Name="FlyoutDeviceNameText"
@@ -60,7 +60,7 @@
                                 <TextBlock Text="Ambient Level" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" />
                                 <TextBlock x:Name="FlyoutLevelValueText" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
                             </Grid>
-                            <Slider x:Name="FlyoutLevelSlider" Maximum="20" Minimum="1" Value="1" StepFrequency="1" ValueChanged="OnLevelChanged" />
+                            <Slider x:Name="FlyoutLevelSlider" AutomationProperties.Name="Ambient sound level" Maximum="20" Minimum="1" Value="1" StepFrequency="1" ValueChanged="OnLevelChanged" />
                         </StackPanel>
 
                         <ToggleSwitch x:Name="FlyoutVoiceToggle" Header="Focus on Voice" Toggled="OnVoiceToggled" Visibility="Collapsed" />
@@ -72,11 +72,11 @@
                     <StackPanel Spacing="8">
                         <Grid x:Name="FlyoutListeningRow" Visibility="Collapsed">
                             <TextBlock Text="Listening Mode" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" />
-                            <ComboBox x:Name="FlyoutListeningCombo" HorizontalAlignment="Right" MinWidth="150" SelectionChanged="OnListeningChanged" />
+                            <ComboBox x:Name="FlyoutListeningCombo" AutomationProperties.Name="Listening mode" HorizontalAlignment="Right" MinWidth="150" SelectionChanged="OnListeningChanged" />
                         </Grid>
                         <Grid x:Name="FlyoutEqRow" Visibility="Collapsed">
                             <TextBlock Text="Equalizer" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" />
-                            <ComboBox x:Name="FlyoutEqCombo" HorizontalAlignment="Right" MinWidth="150" SelectionChanged="OnEqChanged" />
+                            <ComboBox x:Name="FlyoutEqCombo" AutomationProperties.Name="Equalizer preset" HorizontalAlignment="Right" MinWidth="150" SelectionChanged="OnEqChanged" />
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -84,6 +84,7 @@
                 <!-- Pin Playback Quick Action -->
                 <Button
                     x:Name="FlyoutPinButton"
+                    Content="Pin playback to this PC"
                     HorizontalAlignment="Stretch"
                     Style="{StaticResource CapsuleButtonStyle}"
                     Click="OnPinClick"

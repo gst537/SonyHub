@@ -41,3 +41,14 @@ Decisions and limits
 - **Update check phones GitHub** on every launch (one anonymous API call, 5 s timeout). No opt-out setting yet.
 - **No Store/MSIX**: untested with Winsock Bluetooth.
 - A banner link only opens `https://github.com/gst537/SonyHub/...` URLs; it never downloads or runs anything.
+
+## Phase 4: premium polish (partial, by decision)
+
+Done: **screen-reader names**. The app had no `AutomationProperties` at all. Now every slider, combo box, toggle, button, text box and image in `MainWindow.xaml` and `TrayFlyoutWindow.xaml` has an accessible name or is marked decorative; the code-built EQ band sliders are named "<freq> equalizer band"; the device-row icons are decorative.
+- Tested by `AccessibilityTests`, which parses both XAML files as XML and fails on any unnamed input control or unnamed non-decorative image (it failed on 7 real gaps before the fix).
+- **Not tested**: what Narrator actually says, and that the code-built names/flags take effect (test sees XAML only). Known gap: the ten-band EQ sliders run 0–12 internally, so Narrator reads "6" for 0 dB.
+
+Deliberately **not done**, with reasons:
+- **Follow system light/dark**: the brand is a fixed Midnight Blue matching the headphones (DESIGN.md); a light theme is a second design that cannot be reviewed without seeing it. Needs a decision, not code.
+- **Mica backdrop**: only visible if the window background becomes translucent, which changes the solid navy look; unverifiable without the VM.
+- **High-contrast mode, keyboard-navigation pass, extra themes on restart, first-run "pin the tray icon" tip, connection banner window**: each needs visual judgement in the VM; not built blind.

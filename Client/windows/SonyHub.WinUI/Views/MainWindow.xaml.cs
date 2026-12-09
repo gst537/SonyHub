@@ -490,6 +490,8 @@ public sealed partial class MainWindow : Window
                 Foreground = (Brush)Application.Current.Resources["SecondaryTextBrush"],
             };
 
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(slider, $"{freqText.Text} equalizer band");
+
             var stack = new StackPanel { Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center };
             stack.Children.Add(valText);
             stack.Children.Add(slider);
@@ -524,7 +526,7 @@ public sealed partial class MainWindow : Window
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            row.Children.Add(new FontIcon
+            var icon = new FontIcon
             {
                 // Segoe Fluent Icons on Windows 11, Segoe MDL2 Assets on Windows 10: laptop, phone, Bluetooth.
                 FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
@@ -532,7 +534,10 @@ public sealed partial class MainWindow : Window
                 FontSize = 16,
                 Foreground = (Brush)Application.Current.Resources[d.Playback ? "AccentBrush" : "SecondaryTextBrush"],
                 VerticalAlignment = VerticalAlignment.Center,
-            });
+            };
+            // Decorative: the device name beside it carries the meaning.
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAccessibilityView(icon, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+            row.Children.Add(icon);
 
             var titleStack = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
             string tags = "";
