@@ -38,6 +38,9 @@ public sealed partial class MainWindow : Window
     private readonly List<Slider> _bandSliders = new();
     private readonly List<TextBlock> _bandValueTexts = new();
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern short GetKeyState(int vKey);
+
     public ICommand ToggleFlyoutCommand { get; }
 
     public MainWindow(HeadphonesViewModel vm, ISonyHubBridge bridge, Action exitApp)
@@ -46,7 +49,12 @@ public sealed partial class MainWindow : Window
         _bridge = bridge;
         _exitApp = exitApp;
 
-        ToggleFlyoutCommand = new RelayCommand(() => _flyoutWindow?.ToggleNearTray());
+        ToggleFlyoutCommand = new RelayCommand(() =>
+        {
+            // Shift+click on the tray icon is a quick noise-control cycle; plain click opens the flyout.
+            if (GetKeyState(0x10) < 0 && _vm.Connected) _vm.CycleAmbientMode();
+            else _flyoutWindow?.ToggleNearTray();
+        });
         _syncing = true;
         InitializeComponent();
         _syncing = false;
@@ -407,6 +415,7 @@ public sealed partial class MainWindow : Window
         EqProfileCombo.SelectedIndex = profIdx;
         EqProfileCombo.IsEnabled = _vm.TenBandEqualizer;
         SaveEqProfileBtn.IsEnabled = _vm.TenBandEqualizer;
+        DeleteEqProfileBtn.Visibility = _vm.CanDeleteActiveEqProfile ? Visibility.Visible : Visibility.Collapsed;
 
         int[] bands = _vm.EqBands;
         if (_builtBandCount != bands.Length || _builtTenBand != _vm.TenBandEqualizer)
@@ -505,8 +514,19 @@ public sealed partial class MainWindow : Window
         foreach (var d in _vm.PairedDevices)
         {
             var row = new Grid { ColumnSpacing = 8 };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            row.Children.Add(new FontIcon
+            {
+                // Segoe Fluent Icons on Windows 11, Segoe MDL2 Assets on Windows 10: laptop, phone, Bluetooth.
+                FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
+                Glyph = d.Kind switch { DeviceKind.Computer => "\uE7F8", DeviceKind.Phone => "\uE8EA", _ => "\uE702" },
+                FontSize = 16,
+                Foreground = (Brush)Application.Current.Resources[d.Playback ? "AccentBrush" : "SecondaryTextBrush"],
+                VerticalAlignment = VerticalAlignment.Center,
+            });
 
             var titleStack = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
             string tags = "";
@@ -528,6 +548,7 @@ public sealed partial class MainWindow : Window
                 FontSize = 10,
                 Foreground = (Brush)Application.Current.Resources["SecondaryTextBrush"],
             });
+            Grid.SetColumn(titleStack, 1);
             row.Children.Add(titleStack);
 
             if (d.Connected && !d.Playback)
@@ -552,7 +573,7 @@ public sealed partial class MainWindow : Window
 
                 btnStack.Children.Add(swBtn);
                 btnStack.Children.Add(fixBtn);
-                Grid.SetColumn(btnStack, 1);
+                Grid.SetColumn(btnStack, 2);
                 row.Children.Add(btnStack);
             }
 
@@ -645,6 +666,24 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private async void OnDeleteEqProfileClick(object sender, RoutedEventArgs e)
+    {
+        string name = _vm.ActiveEqProfileName;
+        var dialog = new ContentDialog
+        {
+            Title = $"Delete \"{name}\"?",
+            Content = "This saved curve is removed from this PC. The headphones keep their current sound until you pick another.",
+            PrimaryButtonText = "Delete",
+            CloseButtonText = "Cancel",
+            XamlRoot = Content.XamlRoot,
+        };
+        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        {
+            _vm.DeleteCustomProfile(name);
+            SyncFromViewModel();
+        }
+    }
+
     private void OnClearBassChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
     {
         if (_syncing) return;
@@ -658,7 +697,9 @@ public sealed partial class MainWindow : Window
     private void OnCopyDiagnosticsClick(object sender, RoutedEventArgs e)
     {
         var pkg = new DataPackage();
-        pkg.SetText(_vm.MultipointDiagnostics);
+        var version = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "unknown";
+        var os = $"{System.Runtime.InteropServices.RuntimeInformation.OSDescription} ({System.Runtime.InteropServices.RuntimeInformation.OSArchitecture})";
+        pkg.SetText(_vm.BuildDiagnosticsReport(version, os));
         Clipboard.SetContent(pkg);
     }
 

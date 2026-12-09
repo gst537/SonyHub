@@ -21,7 +21,7 @@
                 <MenuFlyout>
                     <MenuFlyoutItem Text="Open Sony Hub" Click="OnTrayOpenClick" />
                     <MenuFlyoutItem x:Name="TrayPinItem" Text="Pin Playback to This PC" Click="OnTrayPinClick" Visibility="Collapsed" />
-                    <MenuFlyoutItem x:Name="TrayCycleAncItem" Text="Cycle Noise Control" Click="OnTrayCycleAncClick" />
+                    <MenuFlyoutItem x:Name="TrayCycleAncItem" Text="Cycle Noise Control (Shift+click tray icon)" Click="OnTrayCycleAncClick" />
                     <MenuFlyoutItem x:Name="TrayConnectItem" Text="Connect" Click="OnTrayConnectClick" />
                     <MenuFlyoutSeparator />
                     <MenuFlyoutItem Text="Quit Sony Hub" Click="OnTrayQuitClick" />
@@ -66,7 +66,10 @@
                     CornerRadius="12"
                     Padding="12"
                     Visibility="Collapsed">
-                    <TextBlock x:Name="ErrorBannerText" FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" TextWrapping="Wrap" />
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Name="ErrorBannerText" FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" TextWrapping="Wrap" />
+                        <Button Content="Copy diagnostics" Style="{StaticResource CapsuleButtonStyle}" Click="OnCopyDiagnosticsClick" />
+                    </StackPanel>
                 </Border>
 
                 <!-- Disconnected Empty State -->
@@ -85,6 +88,7 @@
                             HorizontalAlignment="Center"
                             Style="{StaticResource PrimaryCapsuleButtonStyle}"
                             Click="OnConnectClick" />
+                        <HyperlinkButton Content="Open Bluetooth settings" NavigateUri="ms-settings:bluetooth" HorizontalAlignment="Center" />
 
                         <StackPanel x:Name="DeviceListPanel" Spacing="6" Margin="0,8,0,0" Visibility="Collapsed">
                             <TextBlock Text="Paired devices" Style="{StaticResource SectionLabelStyle}" HorizontalAlignment="Center" />
@@ -230,6 +234,7 @@
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
                                             <Button Content="Reset Flat" Style="{StaticResource CapsuleButtonStyle}" Click="OnResetFlatClick" />
                                             <Button x:Name="SaveEqProfileBtn" Content="Save Profile" Style="{StaticResource CapsuleButtonStyle}" Click="OnSaveEqProfileClick" />
+                                            <Button x:Name="DeleteEqProfileBtn" Content="Delete" Style="{StaticResource CapsuleButtonStyle}" Click="OnDeleteEqProfileClick" Visibility="Collapsed" />
                                         </StackPanel>
                                     </Grid>
 
