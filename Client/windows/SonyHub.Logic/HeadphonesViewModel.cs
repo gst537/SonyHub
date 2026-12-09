@@ -423,7 +423,7 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
         }
         else if (!string.IsNullOrEmpty(error))
         {
-            ErrorMessage = FormatErrorMessage(error);
+            ShowError(error);
         }
     }
 
@@ -532,7 +532,7 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
                 }
             }
             SyncFromBridge();
-            if (!ok && !string.IsNullOrEmpty(err)) ErrorMessage = FormatErrorMessage(err);
+            if (!ok && !string.IsNullOrEmpty(err)) ShowError(err);
         }));
     }
 
@@ -553,7 +553,7 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
             EqPreset = st.EqPreset;
             if (!ok)
             {
-                if (!string.IsNullOrEmpty(err)) ErrorMessage = FormatErrorMessage(err);
+                if (!string.IsNullOrEmpty(err)) ShowError(err);
                 return;
             }
             ClearBass = st.ClearBass;
@@ -619,6 +619,10 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
         EqProfiles = EqPresetCatalog.MergeProfiles(_settings.CustomEqProfiles);
         ActiveEqProfileName = trimmed;
     }
+
+    // Only the user's own saved curves can be deleted; the built-in ones are always there.
+    public bool CanDeleteActiveEqProfile => EqProfiles.Any(p =>
+        !p.IsBuiltIn && string.Equals(p.Name, ActiveEqProfileName, StringComparison.OrdinalIgnoreCase));
 
     public void DeleteCustomProfile(string name)
     {
@@ -686,7 +690,7 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
                     return;
                 }
             }
-            if (!ok && !string.IsNullOrEmpty(err)) ErrorMessage = FormatErrorMessage(err);
+            if (!ok && !string.IsNullOrEmpty(err)) ShowError(err);
         }));
     }
 
@@ -699,7 +703,7 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
             if (!ok)
             {
                 Dsee = _bridge.GetState().Dsee;
-                if (!string.IsNullOrEmpty(err)) ErrorMessage = FormatErrorMessage(err);
+                if (!string.IsNullOrEmpty(err)) ShowError(err);
             }
         }));
     }
@@ -713,7 +717,7 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
             if (!ok)
             {
                 VptPreset = _bridge.GetState().VptPreset;
-                if (!string.IsNullOrEmpty(err)) ErrorMessage = FormatErrorMessage(err);
+                if (!string.IsNullOrEmpty(err)) ShowError(err);
             }
         }));
     }
@@ -760,7 +764,7 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
                 }
             }
             SyncListeningModeFromSnapshot(_bridge.GetState());
-            if (!ok && !string.IsNullOrEmpty(err)) ErrorMessage = FormatErrorMessage(err);
+            if (!ok && !string.IsNullOrEmpty(err)) ShowError(err);
         }));
     }
 
@@ -770,7 +774,7 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
         ErrorMessage = null;
         _bridge.SetAutoPowerOff(index, (ok, err) => _dispatcher.Post(() =>
         {
-            if (!ok && !string.IsNullOrEmpty(err)) ErrorMessage = FormatErrorMessage(err);
+            if (!ok && !string.IsNullOrEmpty(err)) ShowError(err);
         }));
     }
 
@@ -780,7 +784,7 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
         ErrorMessage = null;
         _bridge.SetSpeakToChat(enabled, (ok, err) => _dispatcher.Post(() =>
         {
-            if (!ok && !string.IsNullOrEmpty(err)) ErrorMessage = FormatErrorMessage(err);
+            if (!ok && !string.IsNullOrEmpty(err)) ShowError(err);
         }));
     }
 
@@ -790,7 +794,7 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
         ErrorMessage = null;
         _bridge.SetAdaptiveVolume(enabled, (ok, err) => _dispatcher.Post(() =>
         {
-            if (!ok && !string.IsNullOrEmpty(err)) ErrorMessage = FormatErrorMessage(err);
+            if (!ok && !string.IsNullOrEmpty(err)) ShowError(err);
         }));
     }
 
@@ -800,7 +804,7 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
         ErrorMessage = null;
         _bridge.SetMultipoint(enabled, (ok, err) => _dispatcher.Post(() =>
         {
-            if (!ok && !string.IsNullOrEmpty(err)) ErrorMessage = FormatErrorMessage(err);
+            if (!ok && !string.IsNullOrEmpty(err)) ShowError(err);
         }));
     }
 
@@ -1010,13 +1014,44 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
         MultipointDiagnostics = _bridge.GetMultipointDiagnostics();
     }
 
+    // Keeps the raw text for the diagnostics report: the friendly message hides the Windows error codes support needs.
+    private string? _lastRawError;
+
+    private void ShowError(string raw)
+    {
+        _lastRawError = raw;
+        ErrorMessage = FormatErrorMessage(raw);
+    }
+
     public static string FormatErrorMessage(string error)
     {
+        if (error.Contains("No Bluetooth radios", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Bluetooth isn't available. Turn on Bluetooth in Windows settings (or plug in your Bluetooth adapter), then click Connect.";
+        }
         if (error.Contains("RFCOMM", StringComparison.OrdinalIgnoreCase))
         {
-            return "Control channel busy. Sony headphones only allow one companion app at a time. Close the Sony Sound Connect app on your phone and try again.";
+            return "Couldn't open the control channel. Make sure your headphones are connected in Windows Bluetooth settings, and close Sony Sound Connect on your phone: the headphones accept only one control app at a time.";
         }
         return error;
+    }
+
+    // Plain text a user can paste into a bug report. The device's own Bluetooth address is left out on purpose.
+    public string BuildDiagnosticsReport(string appVersion, string osDescription)
+    {
+        static string Yes(bool value) => value ? "yes" : "no";
+        string equalizer = !SupportsEqualizer ? "no" : TenBandEqualizer ? "10-band" : "5-band";
+        return string.Join(Environment.NewLine,
+            "Sony Hub diagnostics",
+            $"App: {appVersion}{(IsMockMode ? " (mock mode)" : "")}",
+            $"OS: {osDescription}",
+            $"Connected: {Yes(Connected)}",
+            $"Device: {(DeviceName == "" ? "-" : DeviceName)} | protocol {(ProtocolVersion == "" ? "-" : ProtocolVersion)} | firmware {(Firmware == "" ? "-" : Firmware)} | codec {(Codec == "" ? "-" : Codec)}",
+            $"Features: equalizer {equalizer}, listening modes {Yes(SupportsListeningMode)}, DSEE {Yes(SupportsDsee)}, Speak-to-Chat {Yes(HasSpeakToChat)}, adaptive volume {Yes(HasAdaptiveVolume)}, auto power-off {Yes(HasAutoPowerOff)}, multipoint switch {Yes(HasMultipointSetting)}, paired device list {Yes(HasPairedDevices)}",
+            $"Last link error: {_lastRawError ?? "none"}",
+            "The protocol log below can contain Bluetooth addresses of other devices paired with your headphones. Remove them before posting if you prefer.",
+            "--- protocol log ---",
+            MultipointDiagnostics);
     }
 
     private static string NormalizeColorwayKey(string deviceName) =>

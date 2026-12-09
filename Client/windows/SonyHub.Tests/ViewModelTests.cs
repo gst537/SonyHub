@@ -10,9 +10,11 @@ internal sealed class InlineDispatcher : IUiDispatcher
 
 internal sealed class MemorySettingsStore : ISettingsStore
 {
-    public AppSettingsData Data { get; set; } = new();
+    // Round-trips through JSON like the real store, so a test only ever sees what was actually Saved.
+    private string _json = System.Text.Json.JsonSerializer.Serialize(new AppSettingsData());
+    public AppSettingsData Data => System.Text.Json.JsonSerializer.Deserialize<AppSettingsData>(_json)!;
     public AppSettingsData Load() => Data;
-    public void Save(AppSettingsData settings) => Data = settings;
+    public void Save(AppSettingsData settings) => _json = System.Text.Json.JsonSerializer.Serialize(settings);
 }
 
 internal sealed class FakeBridge : ISonyHubBridge
@@ -34,8 +36,15 @@ internal sealed class FakeBridge : ISonyHubBridge
     public IReadOnlyList<DeviceEntry> GetDevices() => Array.Empty<DeviceEntry>();
     public string GetMultipointDiagnostics() => Diagnostics;
 
+    public string? ConnectError { get; set; }
+
     public void ConnectPreferred(Action<bool, string?> completion)
     {
+        if (ConnectError is not null)
+        {
+            completion(false, ConnectError);
+            return;
+        }
         IsConnected = true;
         State = State with
         {
