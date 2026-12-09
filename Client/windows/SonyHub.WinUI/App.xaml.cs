@@ -81,7 +81,12 @@ public partial class App : Application
 
         // Silent auto-connect ~300 ms after launch (mirrors HeadphonesModel.swift).
         Task.Delay(300).ContinueWith(_ => dispatcher.Post(() => ViewModel.ConnectPreferred()));
+
+        // Started on the UI thread, so the result comes back on it too. No-op for 0.0.0 dev builds.
+        _ = ViewModel.CheckForUpdateAsync(typeof(App).Assembly.GetName().Version ?? new Version(0, 0), Http.GetStringAsync);
     }
+
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(5), DefaultRequestHeaders = { { "User-Agent", "SonyHub-update-check" } } };
 
     private void ExitApp()
     {

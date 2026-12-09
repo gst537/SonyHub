@@ -186,6 +186,12 @@ public sealed partial class MainWindow : Window
         {
             ErrorBannerText.Text = _vm.ErrorMessage ?? "";
             ErrorBanner.Visibility = string.IsNullOrEmpty(_vm.ErrorMessage) ? Visibility.Collapsed : Visibility.Visible;
+            if (_vm.UpdateTag is { } tag && _vm.UpdateUrl is { } url)
+            {
+                UpdateBannerText.Text = $"Sony Hub {tag} is available.";
+                UpdateLink.NavigateUri = new Uri(url);
+                UpdateBanner.Visibility = Visibility.Visible;
+            }
 
             DisconnectedCard.Visibility = _vm.Connected ? Visibility.Collapsed : Visibility.Visible;
             ConnectedContent.Visibility = _vm.Connected ? Visibility.Visible : Visibility.Collapsed;

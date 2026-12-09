@@ -51,6 +51,23 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
     public AppSettingsData Settings => _settings;
 
     private bool _connected;
+    private (string Tag, string Url)? _update;
+    public string? UpdateTag => _update?.Tag;
+    public string? UpdateUrl => _update?.Url;
+
+    /// <summary>Best-effort: any network or parse failure just means "no banner".</summary>
+    public async Task CheckForUpdateAsync(Version current, Func<string, Task<string>> fetch)
+    {
+        try
+        {
+            var found = UpdateChecker.FindNewer(await fetch(UpdateChecker.LatestReleaseApi), current);
+            if (found is null) return;
+            _update = found;
+            OnPropertyChanged(nameof(UpdateTag));
+        }
+        catch (Exception) { }
+    }
+
     public bool Connected { get => _connected; private set => SetProperty(ref _connected, value); }
 
     private bool _connecting;

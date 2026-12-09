@@ -72,6 +72,14 @@
                     </StackPanel>
                 </Border>
 
+                <!-- Update available -->
+                <Border x:Name="UpdateBanner" Style="{StaticResource ConsoleCardStyle}" Padding="12,8" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock x:Name="UpdateBannerText" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource PrimaryTextBrush}" />
+                        <HyperlinkButton x:Name="UpdateLink" Content="See what's new" Padding="4,0" />
+                    </StackPanel>
+                </Border>
+
                 <!-- Disconnected Empty State -->
                 <Border x:Name="DisconnectedCard" Style="{StaticResource ConsoleCardStyle}" MaxWidth="520" HorizontalAlignment="Center" Margin="0,32,0,0">
                     <StackPanel Spacing="14" HorizontalAlignment="Center" Padding="20,24">
