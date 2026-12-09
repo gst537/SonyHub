@@ -244,6 +244,12 @@ struct SonyHubHandle
 			return;
 		}
 
+		// The link is down for a moment while a failed command reconnects and retries (it can even drop inside
+		// the failing send itself). Report "connected" for the whole command so the UI's disconnect check does
+		// not read that moment as the headphones going away.
+		_commandActive = true;
+		struct Clear { std::atomic<bool>& flag; ~Clear() { flag = false; } } clearActive{ _commandActive };
+
 		bool ok = true;
 		std::string err;
 		try
@@ -296,6 +302,7 @@ struct SonyHubHandle
 	std::string _deviceName;
 	std::string _deviceMac;
 	std::atomic<bool> _initialized{ false };
+	std::atomic<bool> _commandActive{ false };
 	unsigned _dynamicTick = 0;
 
 	std::mutex _stateMtx;
@@ -336,7 +343,7 @@ SONYHUB_API void sonyhub_set_callback(SonyHubHandle* handle, SonyHubCallback cb,
 
 SONYHUB_API bool sonyhub_is_connected(SonyHubHandle* handle)
 {
-	return handle && handle->_bt && handle->_bt->isConnected();
+	return handle && handle->_bt && (handle->_commandActive.load() || handle->_bt->isConnected());
 }
 
 SONYHUB_API bool sonyhub_is_system_sony_connected(SonyHubHandle* handle)
@@ -829,6 +836,12 @@ SONYHUB_API uint64_t sonyhub_set_playback_pinned(SonyHubHandle* handle, bool pin
 		handle->syncSnapshotFromCore();
 		handle->notifyCallback(reqId, err.empty(), err);
 	});
+}
+
+SONYHUB_API void sonyhub_debug_mock_set_connect_delay_ms(SonyHubHandle* handle, int32_t ms)
+{
+	if (!handle || !handle->_mock) return;
+	handle->_mock->setConnectDelayMs(ms);
 }
 
 SONYHUB_API void sonyhub_debug_mock_fail_next_sends(SonyHubHandle* handle, int32_t count, bool should_disconnect)

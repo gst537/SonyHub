@@ -190,32 +190,28 @@ public class ViewModelTests
 
         bridge.IsConnected = false;
         vm.OnWatchdogTick();
-        vm.OnWatchdogTick();
 
         Assert.False(vm.Connected);
         Assert.Contains("Sony Sound Connect", vm.ErrorMessage);
     }
 
     [Fact]
-    public void Watchdog_ToleratesTheBriefDropOfABridgeReconnect()
+    public void Sync_DoesNotMoveEqSlidersWhileAnEqEditIsInFlight()
     {
-        var bridge = new FakeBridge();
+        var bridge = new FakeBridge { DeferEqCompletion = true };
         var vm = new HeadphonesViewModel(bridge, new InlineDispatcher(), new MemorySettingsStore(), enableTimers: false);
         vm.ConnectPreferred();
 
-        bridge.IsConnected = false; // bridge is mid reconnect-and-retry
-        vm.OnWatchdogTick();
-        Assert.True(vm.Connected);
+        vm.SetEqBand(2, 10, debounce: false); // on the wire, not yet confirmed
+        vm.SyncFromBridge(); // e.g. a mode change finishing: the snapshot still holds the old curve
 
-        bridge.IsConnected = true; // reconnect finished; the miss count starts over
-        vm.OnWatchdogTick();
-        bridge.IsConnected = false;
-        vm.OnWatchdogTick();
-        Assert.True(vm.Connected);
+        Assert.Equal(10, vm.EqBands[2]);
 
-        vm.OnWatchdogTick(); // second miss in a row: really gone
-        Assert.False(vm.Connected);
-        Assert.Equal("Headphones disconnected.", vm.ErrorMessage);
+        bridge.DeferEqCompletion = false;
+        bridge.DeferredEqCompletion!(true, null);
+        bridge.State = bridge.State with { EqBands = Enumerable.Repeat(7, 10).ToArray() };
+        vm.SyncFromBridge(); // write confirmed: the snapshot is trusted again
+        Assert.Equal(7, vm.EqBands[2]);
     }
 
     [Fact]

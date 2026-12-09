@@ -146,6 +146,8 @@ SONYHUB_API uint64_t sonyhub_set_playback_pinned(SonyHubHandle* handle, bool pin
 // Test hook, mock handles only (no-op on a live handle): the next `count` sends fail with a RecoverableException
 // whose shouldDisconnect flag is `should_disconnect`, to exercise the bridge's reconnect-and-retry policy.
 SONYHUB_API void sonyhub_debug_mock_fail_next_sends(SonyHubHandle* handle, int32_t count, bool should_disconnect);
+// Test hook, mock handles only: connect() takes `ms` milliseconds, so a reconnect can be observed while it runs.
+SONYHUB_API void sonyhub_debug_mock_set_connect_delay_ms(SonyHubHandle* handle, int32_t ms);
 
 #ifdef __cplusplus
 }

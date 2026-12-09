@@ -19,10 +19,9 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
     // the UI back and make a quick level drag read the wrong mode.
     private bool AmbientPushOutstanding => _pushInFlight || _pendingPush is not null;
 
-    // The bridge drops the link for a moment while it reconnects and retries a command, so one missed watchdog
-    // check is not yet a disconnect.
-    private const int WatchdogMissesBeforeDisconnect = 2;
-    private int _watchdogMisses;
+    // Same idea for the equalizer: a sync that lands mid-drag would put the sliders back on the old curve, and
+    // the next edit would start from those old values. The debounce timer covers the 80 ms before the send.
+    private bool EqEditOutstanding => _eqInFlight || _pendingEq is not null || _eqDebounceTimer is not null;
     private bool _eqInFlight;
     private (int ClearBass, int[] Bands)? _pendingEq;
     private bool _listeningModeInFlight;
@@ -890,7 +889,6 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
     private void StartWatchdog()
     {
         StopWatchdog();
-        _watchdogMisses = 0;
         if (!_enableTimers) return;
         _watchdogTimer = new Timer(_ => _dispatcher.Post(OnWatchdogTick), null, 3000, 3000);
     }
@@ -903,14 +901,10 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
 
     public void OnWatchdogTick()
     {
-        if (!Connected || _bridge.IsConnected)
+        if (Connected && !_bridge.IsConnected)
         {
-            _watchdogMisses = 0;
-            return;
+            HandleUnexpectedDisconnect();
         }
-        if (++_watchdogMisses < WatchdogMissesBeforeDisconnect) return;
-        _watchdogMisses = 0;
-        HandleUnexpectedDisconnect();
     }
 
     private void HandleUnexpectedDisconnect()
@@ -947,9 +941,12 @@ public sealed class HeadphonesViewModel : ObservableObject, IDisposable
         VptPreset = st.VptPreset;
         SupportsEqualizer = st.SupportsEqualizer;
         TenBandEqualizer = st.TenBandEqualizer;
-        EqPreset = st.EqPreset;
-        ClearBass = st.ClearBass;
-        if (st.EqBands.Length > 0) EqBands = st.EqBands.ToArray();
+        if (!EqEditOutstanding)
+        {
+            EqPreset = st.EqPreset;
+            ClearBass = st.ClearBass;
+            if (st.EqBands.Length > 0) EqBands = st.EqBands.ToArray();
+        }
         SupportsDsee = st.SupportsDsee;
         Dsee = st.Dsee;
         MaxAmbientLevel = st.MaxAmbientLevel > 0 ? st.MaxAmbientLevel : 20;

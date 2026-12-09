@@ -3,8 +3,10 @@
 #include "../../Exceptions.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstring>
 #include <stdexcept>
+#include <thread>
 
 namespace
 {
@@ -33,6 +35,7 @@ void MockBluetoothConnector::simulateRemoteDisconnect()
 
 void MockBluetoothConnector::connect(const std::string&)
 {
+	if (int delay = _connectDelayMs.load(); delay > 0) std::this_thread::sleep_for(std::chrono::milliseconds(delay));
 	std::lock_guard<std::mutex> g(_mtx);
 	_incoming.clear();
 	_connected.store(true);

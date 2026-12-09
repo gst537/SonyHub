@@ -27,6 +27,8 @@ public:
 	// Test hooks for simulating transient RFCOMM drops or phone preemption.
 	void setFailNextSends(int count, bool shouldDisconnect = true);
 	void simulateRemoteDisconnect();
+	// Makes connect() take this long, like a real RFCOMM connect, so tests can observe a reconnect in progress.
+	void setConnectDelayMs(int ms) { _connectDelayMs.store(ms); }
 	static const char* defaultMockMac() { return "AA:BB:CC:DD:EE:01"; }
 	static const char* defaultMockName() { return "WH-1000XM6 (Mock)"; }
 	static const char* localHostMac() { return "10:20:30:40:50:60"; }
@@ -38,6 +40,7 @@ private:
 
 	std::mutex _mtx;
 	std::atomic<bool> _connected{ false };
+	std::atomic<int> _connectDelayMs{ 0 };
 	std::deque<Buffer> _incoming;
 	int _failNextSends = 0;
 	bool _failDisconnect = true;

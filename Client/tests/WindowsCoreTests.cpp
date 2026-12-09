@@ -12,6 +12,7 @@
 #include <mutex>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 static_assert(sizeof(SonyHubPairedDevice) == 172, "SonyHubPairedDevice ABI size must match C# P/Invoke");
@@ -186,6 +187,37 @@ void testRetryOnlyOnDeadLink()
 	sonyhub_destroy(handle);
 }
 
+// While a failed command reconnects, the link is briefly down. The UI polls sonyhub_is_connected, and a
+// poll that lands in that gap would show "Headphones disconnected" and cancel the retry.
+void testStaysConnectedWhileReconnecting()
+{
+	SonyHubHandle* handle = sonyhub_create(1);
+	CallbackWaiter waiter;
+	sonyhub_set_callback(handle, &CallbackWaiter::onEvent, &waiter);
+	require(waiter.waitFor(sonyhub_connect_preferred(handle)).first, "mock connect failed");
+	require(waiter.waitFor(sonyhub_refresh_status(handle)).first, "mock refresh_status failed");
+
+	sonyhub_debug_mock_set_connect_delay_ms(handle, 400);
+	sonyhub_debug_mock_fail_next_sends(handle, 1, /*should_disconnect=*/true);
+
+	std::atomic<bool> stop{ false };
+	std::atomic<bool> sawDisconnected{ false };
+	std::thread poller([&] {
+		while (!stop.load())
+		{
+			if (!sonyhub_is_connected(handle)) sawDisconnected = true;
+			std::this_thread::sleep_for(std::chrono::milliseconds(2));
+		}
+	});
+	auto [ok, err] = waiter.waitFor(sonyhub_set_dsee(handle, true));
+	stop = true;
+	poller.join();
+
+	require(ok && err.empty(), "the command should succeed after the reconnect");
+	require(!sawDisconnected.load(), "sonyhub_is_connected reported a disconnect while a command was reconnecting");
+	sonyhub_destroy(handle);
+}
+
 void testMockConnectorTransientDrop()
 {
 	auto mock = std::make_unique<MockBluetoothConnector>();
@@ -217,6 +249,7 @@ int main()
 	testMockBridgeEndToEnd();
 	testMockConnectorTransientDrop();
 	testRetryOnlyOnDeadLink();
+	testStaysConnectedWhileReconnecting();
 	std::cout << "Windows core & C-ABI bridge tests passed" << std::endl;
 	return 0;
 }
