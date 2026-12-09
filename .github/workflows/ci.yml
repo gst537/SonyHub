@@ -115,6 +115,8 @@ jobs:
         shell: pwsh
         run: |
           $rid = if ('${{ matrix.arch }}' -eq 'ARM64') { 'win-arm64' } else { 'win-x64' }
+          # An empty /p:Version= would blank the version for every project, so spell out the dev default.
+          $appVersion = if ($env:SH_VERSION) { $env:SH_VERSION } else { '0.0.0' }
           $coreDir = (Resolve-Path "build-win-${{ matrix.arch }}\Release").Path
           $outDir = Join-Path $PWD "dist-winui-${{ matrix.arch }}"
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
@@ -126,7 +128,7 @@ jobs:
             /p:SelfContained=true `
             /p:WindowsPackageType=None `
             /p:WindowsAppSDKSelfContained=true `
-            /p:Version=$env:SH_VERSION `
+            /p:Version=$appVersion `
             /p:SonyHubCoreDir="$coreDir" `
             /p:PublishDir="$outDir\" `
             /t:Publish
