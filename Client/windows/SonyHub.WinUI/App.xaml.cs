@@ -51,6 +51,13 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        // A throw out of OnLaunched becomes a native fail-fast with no managed trace, so record it first.
+        try { LaunchCore(); }
+        catch (Exception ex) { LogCrash("OnLaunched", ex); throw; }
+    }
+
+    private void LaunchCore()
+    {
         _singleInstanceMutex = new Mutex(true, @"Global\SonyHub_WinUI_SingleInstance", out bool createdNew);
         if (!createdNew)
         {
