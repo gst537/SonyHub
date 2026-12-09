@@ -75,10 +75,7 @@
 
     <!-- Midnight Blue palette from DESIGN.md -->
     <SolidColorBrush x:Key="AppBackgroundBrush" Color="#090D16" />
-    <LinearGradientBrush x:Key="CardBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#111827" Offset="0.0" />
-        <GradientStop Color="#0C121E" Offset="1.0" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#111827" />
     <SolidColorBrush x:Key="CardBorderBrush" Color="#1E293B" />
     <SolidColorBrush x:Key="RaisedBrush" Color="#162032" />
     <SolidColorBrush x:Key="RaisedHoverBrush" Color="#1E293B" />
@@ -166,7 +163,7 @@
         <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="16" />
     </Style>
 
@@ -174,15 +171,14 @@
         <Setter Property="Background" Value="{StaticResource CompactSurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="12" />
     </Style>
 
     <Style x:Key="SegmentedTrackStyle" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource TrackBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="4" />
     </Style>
 
@@ -194,10 +190,9 @@
 
     <Style x:Key="ChipBorderStyle" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource RaisedBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="CornerRadius" Value="999" />
-        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="Padding" Value="12,4" />
     </Style>
 
     <Style x:Key="CapsuleButtonStyle" TargetType="Button">
@@ -205,8 +200,9 @@
         <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Padding" Value="12,8" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FocusVisualPrimaryThickness" Value="1" />
@@ -218,8 +214,9 @@
         <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="7" />
-        <Setter Property="Padding" Value="8,7" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Padding" Value="8,8" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FocusVisualPrimaryThickness" Value="1" />

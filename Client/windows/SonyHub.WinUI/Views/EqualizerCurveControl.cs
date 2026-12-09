@@ -25,7 +25,7 @@ public sealed class EqualizerCurveControl : Grid
     {
         Height = 96;
         Background = ThemeService.Brush("TrackBrush");
-        CornerRadius = new CornerRadius(10);
+        CornerRadius = new CornerRadius(8);
         BorderBrush = ThemeService.Brush("CardBorderBrush");
         BorderThickness = new Thickness(1);
         Children.Add(_canvas);

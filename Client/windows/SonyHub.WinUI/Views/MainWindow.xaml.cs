@@ -467,7 +467,7 @@ public sealed partial class MainWindow : Window
 
             var valText = new TextBlock
             {
-                FontSize = 10,
+                FontSize = 12,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Foreground = (Brush)Application.Current.Resources["AccentBrush"],
             };
@@ -494,7 +494,7 @@ public sealed partial class MainWindow : Window
             var freqText = new TextBlock
             {
                 Text = i < labels.Length ? labels[i] : $"{i}",
-                FontSize = 10,
+                FontSize = 12,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Foreground = (Brush)Application.Current.Resources["SecondaryTextBrush"],
             };
@@ -548,7 +548,7 @@ public sealed partial class MainWindow : Window
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAccessibilityView(icon, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
             row.Children.Add(icon);
 
-            var titleStack = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+            var titleStack = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
             string tags = "";
             if (d.IsThisPc) tags += " [This PC]";
             if (d.Playback) tags += " [Playing]";
@@ -565,7 +565,7 @@ public sealed partial class MainWindow : Window
             titleStack.Children.Add(new TextBlock
             {
                 Text = d.Address,
-                FontSize = 10,
+                FontSize = 12,
                 Foreground = (Brush)Application.Current.Resources["SecondaryTextBrush"],
             });
             Grid.SetColumn(titleStack, 1);
@@ -573,7 +573,7 @@ public sealed partial class MainWindow : Window
 
             if (d.Connected && !d.Playback)
             {
-                var btnStack = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+                var btnStack = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
                 var swBtn = new Button
                 {
                     Content = "Switch",

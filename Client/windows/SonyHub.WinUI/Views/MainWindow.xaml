@@ -31,31 +31,31 @@
 
         <!-- Custom Midnight Navy Titlebar -->
         <Grid x:Name="TitleBarGrid" Padding="20,0,148,0" VerticalAlignment="Stretch" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1">
-            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <TextBlock Text="Sony Hub" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <TextBlock Text="Sony Hub" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
                 <Border
                     x:Name="MockBadge"
                     Background="{StaticResource AccentSoftBrush}"
                     BorderBrush="{StaticResource AccentRingBrush}"
                     BorderThickness="1"
                     CornerRadius="999"
-                    Padding="8,2"
+                    Padding="8,4"
                     Visibility="Collapsed">
-                    <TextBlock Text="MOCK" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
+                    <TextBlock Text="MOCK" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
                 </Border>
                 <Border
                     x:Name="ProtoBadge"
                     Style="{StaticResource ChipBorderStyle}"
-                    Padding="8,2"
+                    Padding="8,4"
                     Visibility="Collapsed">
-                    <TextBlock x:Name="ProtoBadgeText" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+                    <TextBlock x:Name="ProtoBadgeText" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
                 </Border>
             </StackPanel>
         </Grid>
 
         <!-- Scrollable Studio Console -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Padding="20,16,20,24" Spacing="14">
+            <StackPanel Padding="20,16,20,24" Spacing="16">
 
                 <!-- Error / Preemption Banner -->
                 <Border
@@ -63,7 +63,7 @@
                     Background="{StaticResource DangerBgBrush}"
                     BorderBrush="{StaticResource DangerBrush}"
                     BorderThickness="1"
-                    CornerRadius="12"
+                    CornerRadius="8"
                     Padding="12"
                     Visibility="Collapsed">
                     <StackPanel Spacing="8">
@@ -94,11 +94,11 @@
 
                 <!-- Disconnected Empty State -->
                 <Border x:Name="DisconnectedCard" Style="{StaticResource ConsoleCardStyle}" MaxWidth="520" HorizontalAlignment="Center" Margin="0,32,0,0">
-                    <StackPanel Spacing="14" HorizontalAlignment="Center" Padding="20,24">
-                        <TextBlock Text="Connect Your Sony Headphones" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryTextBrush}" HorizontalAlignment="Center" />
+                    <StackPanel Spacing="16" HorizontalAlignment="Center" Padding="20,24">
+                        <TextBlock Text="Connect Your Sony Headphones" FontSize="20" FontWeight="Bold" Foreground="{StaticResource PrimaryTextBrush}" HorizontalAlignment="Center" />
                         <TextBlock
                             Text="Pair your headphones in Windows Bluetooth settings, or connect automatically below."
-                            FontSize="13"
+                            FontSize="14"
                             Foreground="{StaticResource SecondaryTextBrush}"
                             TextWrapping="Wrap"
                             TextAlignment="Center" />
@@ -110,9 +110,9 @@
                             Click="OnConnectClick" />
                         <HyperlinkButton Content="Open Bluetooth settings" NavigateUri="ms-settings:bluetooth" HorizontalAlignment="Center" />
 
-                        <StackPanel x:Name="DeviceListPanel" Spacing="6" Margin="0,8,0,0" Visibility="Collapsed">
+                        <StackPanel x:Name="DeviceListPanel" Spacing="8" Margin="0,8,0,0" Visibility="Collapsed">
                             <TextBlock Text="Paired devices" Style="{StaticResource SectionLabelStyle}" HorizontalAlignment="Center" />
-                            <StackPanel x:Name="DeviceListContainer" Spacing="6" />
+                            <StackPanel x:Name="DeviceListContainer" Spacing="8" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -125,7 +125,7 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- LEFT COLUMN: Device Hero + Noise Control + Listening Mode -->
-                    <StackPanel Spacing="14">
+                    <StackPanel Spacing="16">
                         <!-- Device Hero + Colorways + Telemetry -->
                         <Border Style="{StaticResource ConsoleCardStyle}">
                             <StackPanel Spacing="12">
@@ -134,9 +134,9 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Spacing="2">
-                                        <TextBlock x:Name="DeviceNameText" FontSize="17" FontWeight="Bold" Foreground="{StaticResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock x:Name="DeviceSubText" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" />
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="DeviceNameText" FontSize="16" FontWeight="Bold" Foreground="{StaticResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock x:Name="DeviceSubText" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" />
                                     </StackPanel>
                                     <Button Grid.Column="1" Content="Disconnect" Style="{StaticResource CapsuleButtonStyle}" Click="OnDisconnectClick" VerticalAlignment="Top" />
                                 </Grid>
@@ -147,18 +147,18 @@
                                 </Grid>
 
                                 <!-- Colorway Swatches -->
-                                <StackPanel x:Name="ColorwaySwatchesPanel" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6" />
+                                <StackPanel x:Name="ColorwaySwatchesPanel" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" />
 
                                 <!-- Telemetry Chips -->
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
                                     <Border x:Name="BatteryChip" Style="{StaticResource ChipBorderStyle}">
-                                        <TextBlock x:Name="BatteryChipText" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
+                                        <TextBlock x:Name="BatteryChipText" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
                                     </Border>
                                     <Border x:Name="CodecChip" Style="{StaticResource ChipBorderStyle}" Visibility="Collapsed">
-                                        <TextBlock x:Name="CodecChipText" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
+                                        <TextBlock x:Name="CodecChipText" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
                                     </Border>
                                     <Border x:Name="FirmwareChip" Style="{StaticResource ChipBorderStyle}" Visibility="Collapsed">
-                                        <TextBlock x:Name="FirmwareChipText" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" />
+                                        <TextBlock x:Name="FirmwareChipText" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" />
                                     </Border>
                                 </StackPanel>
                             </StackPanel>
@@ -195,7 +195,7 @@
 
                         <!-- V2 Hardware Listening Modes -->
                         <Border x:Name="ListeningModeCard" Style="{StaticResource ConsoleCardStyle}" Visibility="Collapsed">
-                            <StackPanel Spacing="10">
+                            <StackPanel Spacing="12">
                                 <TextBlock Text="Listening mode" Style="{StaticResource SectionLabelStyle}" />
                                 <Border Style="{StaticResource SegmentedTrackStyle}">
                                     <Grid ColumnSpacing="4">
@@ -209,8 +209,8 @@
                                         <Button x:Name="LmCinemaBtn" Grid.Column="2" Content="Cinema" HorizontalAlignment="Stretch" Style="{StaticResource SegmentButtonStyle}" Click="OnLmCinemaClick" />
                                     </Grid>
                                 </Border>
-                                <StackPanel x:Name="BgmRoomPanel" Spacing="6" Visibility="Collapsed">
-                                    <TextBlock Text="Room Size" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" />
+                                <StackPanel x:Name="BgmRoomPanel" Spacing="8" Visibility="Collapsed">
+                                    <TextBlock Text="Room Size" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" />
                                     <Border Style="{StaticResource SegmentedTrackStyle}">
                                         <Grid ColumnSpacing="4">
                                             <Grid.ColumnDefinitions>
@@ -230,28 +230,28 @@
                         <!-- V1 Surround VPT -->
                         <Border x:Name="VptCard" Style="{StaticResource ConsoleCardStyle}" Visibility="Collapsed">
                             <Grid>
-                                <TextBlock Text="Surround (VPT)" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
+                                <TextBlock Text="Surround (VPT)" VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
                                 <ComboBox x:Name="VptCombo" AutomationProperties.Name="Surround (VPT)" HorizontalAlignment="Right" MinWidth="160" SelectionChanged="OnVptChanged" />
                             </Grid>
                         </Border>
                     </StackPanel>
 
                     <!-- RIGHT COLUMN: Equalizer + Multipoint + Settings -->
-                    <StackPanel Grid.Column="1" Spacing="14">
+                    <StackPanel Grid.Column="1" Spacing="16">
                         <!-- Equalizer -->
                         <Border x:Name="EqualizerCard" Style="{StaticResource ConsoleCardStyle}" Visibility="Collapsed">
                             <Grid>
                                 <StackPanel x:Name="EqualizerContentPanel" Spacing="12">
                                     <Grid>
                                         <TextBlock Text="Equalizer" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center" />
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
                                             <Button Content="Reset Flat" Style="{StaticResource CapsuleButtonStyle}" Click="OnResetFlatClick" />
                                             <Button x:Name="SaveEqProfileBtn" Content="Save Profile" Style="{StaticResource CapsuleButtonStyle}" Click="OnSaveEqProfileClick" />
                                             <Button x:Name="DeleteEqProfileBtn" Content="Delete" Style="{StaticResource CapsuleButtonStyle}" Click="OnDeleteEqProfileClick" Visibility="Collapsed" />
                                         </StackPanel>
                                     </Grid>
 
-                                    <Grid ColumnSpacing="10">
+                                    <Grid ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="*" />
@@ -276,7 +276,7 @@
                                 <Border
                                     x:Name="EqLockedOverlay"
                                     Background="{StaticResource OverlayBrush}"
-                                    CornerRadius="12"
+                                    CornerRadius="8"
                                     Padding="20"
                                     Visibility="Collapsed">
                                     <TextBlock
@@ -293,10 +293,10 @@
 
                         <!-- Multipoint & Audio Routing -->
                         <Border x:Name="MultipointCard" Style="{StaticResource ConsoleCardStyle}" Visibility="Collapsed">
-                            <StackPanel Spacing="10">
+                            <StackPanel Spacing="12">
                                 <Grid>
                                     <TextBlock Text="Multipoint &amp; devices" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center" />
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
                                         <Button x:Name="RefreshMultipointBtn" Content="Refresh" Style="{StaticResource CapsuleButtonStyle}" Click="OnRefreshMultipointClick" />
                                         <Button Content="Diagnostics" Style="{StaticResource CapsuleButtonStyle}" Click="OnCopyDiagnosticsClick" />
                                     </StackPanel>
@@ -323,8 +323,8 @@
                             Background="{StaticResource CardBackgroundBrush}"
                             BorderBrush="{StaticResource CardBorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="16">
-                            <StackPanel Spacing="10" Padding="4">
+                            CornerRadius="8">
+                            <StackPanel Spacing="12" Padding="4">
                                 <Grid ColumnSpacing="16">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
@@ -353,7 +353,7 @@
                                     <ComboBox x:Name="ThemeCombo" Header="Theme" HorizontalAlignment="Stretch" SelectionChanged="OnThemeChanged" />
                                     <ComboBox x:Name="MaterialCombo" Grid.Column="1" Header="Window material" HorizontalAlignment="Stretch" SelectionChanged="OnMaterialChanged" />
                                 </Grid>
-                                <TextBlock x:Name="AppearanceNote" Text="Theme and material apply the next time Sony Hub starts." FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                <TextBlock x:Name="AppearanceNote" Text="Theme and material apply the next time Sony Hub starts." FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" />
                                 <ToggleSwitch x:Name="NotifyConnectToggle" Header="Notify when headphones connect" Toggled="OnNotifyConnectToggled" />
 
                                 <TextBlock Text="Global hotkeys" Style="{StaticResource SectionLabelStyle}" />
@@ -367,7 +367,7 @@
                                     <TextBox x:Name="HotkeyVoiceBox" Grid.Column="1" Header="Voice Focus" />
                                     <Button Grid.Column="2" Content="Apply" VerticalAlignment="Bottom" Style="{StaticResource CapsuleButtonStyle}" Click="OnApplyHotkeysClick" />
                                 </Grid>
-                                <TextBlock x:Name="HotkeyStatusText" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" Visibility="Collapsed" />
+                                <TextBlock x:Name="HotkeyStatusText" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Visibility="Collapsed" />
                             </StackPanel>
                         </Expander>
                     </StackPanel>
