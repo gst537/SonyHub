@@ -170,6 +170,8 @@ bool hasLocalBluetoothRadio()
 	return true;
 }
 
+constexpr long kConnectTimeoutSec = 8;
+
 SOCKET tryConnectRfcomm(uint64_t bthAddr, const GUID& serviceGuid, int& outWsaError)
 {
 	SOCKET sock = ::socket(AF_BTH, SOCK_STREAM, BTHPROTO_RFCOMM);
@@ -190,13 +192,51 @@ SOCKET tryConnectRfcomm(uint64_t bthAddr, const GUID& serviceGuid, int& outWsaEr
 	addr.serviceClassId = serviceGuid;
 	addr.port = 0;
 
-	if (::connect(sock, reinterpret_cast<const sockaddr*>(&addr), sizeof(addr)) == SOCKET_ERROR)
+	// Winsock's blocking connect has no timeout (an unreachable headset can stall for ~30 s and
+	// the worker thread with it), so connect non-blocking and wait with select().
+	u_long nonBlocking = 1;
+	::ioctlsocket(sock, FIONBIO, &nonBlocking);
+
+	int rc = ::connect(sock, reinterpret_cast<const sockaddr*>(&addr), sizeof(addr));
+	int err = (rc == SOCKET_ERROR) ? ::WSAGetLastError() : 0;
+	if (rc == SOCKET_ERROR && err == WSAEWOULDBLOCK)
 	{
-		outWsaError = ::WSAGetLastError();
+		fd_set writeSet, exceptSet;
+		FD_ZERO(&writeSet);
+		FD_ZERO(&exceptSet);
+		FD_SET(sock, &writeSet);
+		FD_SET(sock, &exceptSet);
+		timeval tv{ kConnectTimeoutSec, 0 };
+		int ready = ::select(0, nullptr, &writeSet, &exceptSet, &tv);
+		if (ready == 0)
+		{
+			err = WSAETIMEDOUT;
+		}
+		else if (ready == SOCKET_ERROR)
+		{
+			err = ::WSAGetLastError();
+		}
+		else if (FD_ISSET(sock, &exceptSet))
+		{
+			int soErr = 0;
+			int len = sizeof(soErr);
+			::getsockopt(sock, SOL_SOCKET, SO_ERROR, reinterpret_cast<char*>(&soErr), &len);
+			err = soErr != 0 ? soErr : WSAECONNREFUSED;
+		}
+		else
+		{
+			err = 0;
+		}
+	}
+	if (err != 0)
+	{
+		outWsaError = err;
 		::closesocket(sock);
 		return INVALID_SOCKET;
 	}
 
+	nonBlocking = 0;
+	::ioctlsocket(sock, FIONBIO, &nonBlocking);
 	outWsaError = 0;
 	return sock;
 }
