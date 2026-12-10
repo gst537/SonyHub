@@ -796,15 +796,13 @@ public sealed partial class MainWindow : Window
     private void OnDismissTrayTipClick(object sender, RoutedEventArgs e) => _vm.DismissTrayTip();
 
     /// <summary>Mica shows through only when the page background is translucent, so tint it instead of covering it.</summary>
-    private const double TwoColumnMinWidth = 800;
-
     /// <summary>Two columns when there is room for the EQ beside the controls; otherwise one column, controls first.</summary>
     private void ApplyLayout(double width)
     {
-        bool wide = width >= TwoColumnMinWidth;
+        bool wide = ConsoleLayout.IsTwoColumn(width);
         ConnectedContent.ColumnSpacing = wide ? 16 : 0;
         ConnectedContent.RowSpacing = wide ? 0 : 16;
-        ConnectedContent.ColumnDefinitions[0].Width = wide ? new GridLength(360) : new GridLength(1, GridUnitType.Star);
+        ConnectedContent.ColumnDefinitions[0].Width = wide ? new GridLength(ConsoleLayout.LeftColumnWidth) : new GridLength(1, GridUnitType.Star);
         ConnectedContent.ColumnDefinitions[1].Width = wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         Grid.SetRow(RightColumn, wide ? 0 : 1);
         Grid.SetColumn(RightColumn, wide ? 1 : 0);

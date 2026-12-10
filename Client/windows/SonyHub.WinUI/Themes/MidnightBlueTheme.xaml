@@ -43,7 +43,7 @@
             <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#111827" />
             <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#162032" />
             <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#0F172A" />
-            <SolidColorBrush x:Key="ExpanderContentBackground" Color="#0C121E" />
+            <SolidColorBrush x:Key="ExpanderContentBackground" Color="#111827" />
             <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#1E293B" />
             <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#1E293B" />
             <SolidColorBrush x:Key="ExpanderChevronBackground" Color="Transparent" />
@@ -57,8 +57,9 @@
             <SolidColorBrush x:Key="SliderTrackValueFill" Color="#38BDF8" />
             <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#60A5FA" />
             <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#2563EB" />
-            <SolidColorBrush x:Key="SliderThumbBackground" Color="#F1F5F9" />
-            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#38BDF8" />
+            <SolidColorBrush x:Key="SliderThumbBackground" Color="#38BDF8" />
+            <SolidColorBrush x:Key="SliderOuterThumbBackground" Color="#111827" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#60A5FA" />
             <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#38BDF8" />
 
             <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#2563EB" />
@@ -131,7 +132,7 @@
     <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#111827" />
     <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#162032" />
     <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#0F172A" />
-    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#0C121E" />
+    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#111827" />
     <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#1E293B" />
     <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#1E293B" />
     <SolidColorBrush x:Key="ExpanderChevronBackground" Color="Transparent" />
@@ -145,8 +146,9 @@
     <SolidColorBrush x:Key="SliderTrackValueFill" Color="#38BDF8" />
     <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#60A5FA" />
     <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#2563EB" />
-    <SolidColorBrush x:Key="SliderThumbBackground" Color="#F1F5F9" />
-    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#38BDF8" />
+    <SolidColorBrush x:Key="SliderThumbBackground" Color="#38BDF8" />
+    <SolidColorBrush x:Key="SliderOuterThumbBackground" Color="#111827" />
+    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#60A5FA" />
     <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#38BDF8" />
 
     <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#2563EB" />

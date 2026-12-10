@@ -37,6 +37,13 @@ public class PaletteTests
     }
 
     [Theory, MemberData(nameof(All))]
+    public void SliderThumb_IsVisibleAgainstTheCardAndTheTrack_WhenHovered(Palette p)
+    {
+        Assert.True(Palette.Contrast(p.AccentHover, p.CardTop) >= 3, $"{p.Id}: hovered thumb vs card");
+        Assert.True(Palette.Contrast(p.AccentHover, p.Track) >= 3, $"{p.Id}: hovered thumb vs track");
+    }
+
+    [Theory, MemberData(nameof(All))]
     public void WhiteOnTheSelectedFill_IsReadable(Palette p)
     {
         Assert.True(Palette.Contrast(Palette.White, p.Selected) >= 4.5, $"{p.Name}: selected = {Palette.Contrast(Palette.White, p.Selected):F2}");

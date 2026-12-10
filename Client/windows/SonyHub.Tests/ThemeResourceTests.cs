@@ -47,4 +47,24 @@ public class ThemeResourceTests
                 if (!defined.Contains(m.Groups[1].Value)) missing.Add($"{file}: {m.Groups[1].Value}");
         Assert.True(missing.Count == 0, "Unresolved StaticResource (would crash at startup): " + string.Join("; ", missing));
     }
+
+    /// <summary>Every definition of a brush: the theme file repeats its control brushes in the "Dark" dictionary and at the top level, and both must agree.</summary>
+    private static List<uint> ThemeColours(string key)
+    {
+        var all = Regex.Matches(Read("Themes/MidnightBlueTheme.xaml"), $"x:Key=\"{key}\" Color=\"#(?:[0-9A-Fa-f]{{2}})?([0-9A-Fa-f]{{6}})\"")
+            .Select(m => Convert.ToUInt32(m.Groups[1].Value, 16)).ToList();
+        Assert.True(all.Count > 0, $"{key} is not a plain colour brush in the theme file");
+        return all;
+    }
+
+    // The thumb sits on the accent-coloured filled track, so it needs a card-coloured ring around the accent dot.
+    [Fact]
+    public void SliderThumb_IsAnAccentDotInACardColouredRing()
+    {
+        var m = Palette.Midnight;
+        Assert.All(ThemeColours("SliderThumbBackground"), c => Assert.Equal(m.Accent, c));
+        Assert.All(ThemeColours("SliderThumbBackgroundPointerOver"), c => Assert.Equal(m.AccentHover, c));
+        Assert.All(ThemeColours("SliderOuterThumbBackground"), c => Assert.Equal(m.CardTop, c));
+        Assert.Equal(2, ThemeColours("SliderOuterThumbBackground").Count); // both copies exist
+    }
 }

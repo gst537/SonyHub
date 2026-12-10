@@ -128,7 +128,7 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- LEFT COLUMN: Device Hero + Noise Control + Listening Mode -->
+                    <!-- LEFT COLUMN: Device Hero + Noise Control + Listening Mode + Multipoint -->
                     <StackPanel x:Name="LeftColumn" Spacing="16">
                         <!-- Device Hero + Colorways + Telemetry -->
                         <Border Style="{StaticResource ConsoleCardStyle}">
@@ -237,9 +237,32 @@
                                 <ComboBox x:Name="VptCombo" AutomationProperties.Name="Surround (VPT)" HorizontalAlignment="Right" MinWidth="160" SelectionChanged="OnVptChanged" />
                             </Grid>
                         </Border>
+                        <!-- Multipoint & Audio Routing -->
+                        <Border x:Name="MultipointCard" Style="{StaticResource ConsoleCardStyle}" Visibility="Collapsed">
+                            <StackPanel Spacing="12">
+                                <Grid>
+                                    <TextBlock Text="Multipoint &amp; devices" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                                        <Button x:Name="RefreshMultipointBtn" Content="Refresh" Style="{StaticResource CapsuleButtonStyle}" Click="OnRefreshMultipointClick" />
+                                        <Button Content="Diagnostics" Style="{StaticResource CapsuleButtonStyle}" Click="OnCopyDiagnosticsClick" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleSwitch x:Name="MultipointSwitch" Header="Connect to 2 devices" Toggled="OnMultipointToggled" Visibility="Collapsed" />
+                                    <ToggleSwitch x:Name="PinPlaybackSwitch" Grid.Column="1" Header="Pin playback device" Toggled="OnPinPlaybackToggled" Visibility="Collapsed" />
+                                </Grid>
+
+                                <StackPanel x:Name="MultipointDevicesPanel" Spacing="8" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
 
-                    <!-- RIGHT COLUMN: Equalizer + Multipoint + Settings -->
+                    <!-- RIGHT COLUMN: Equalizer + Settings -->
                     <StackPanel x:Name="RightColumn" Grid.Column="1" Spacing="16">
                         <!-- Equalizer -->
                         <Border x:Name="EqualizerCard" Style="{StaticResource ConsoleCardStyle}" Visibility="Collapsed">
@@ -294,30 +317,6 @@
                             </Grid>
                         </Border>
 
-                        <!-- Multipoint & Audio Routing -->
-                        <Border x:Name="MultipointCard" Style="{StaticResource ConsoleCardStyle}" Visibility="Collapsed">
-                            <StackPanel Spacing="12">
-                                <Grid>
-                                    <TextBlock Text="Multipoint &amp; devices" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center" />
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                                        <Button x:Name="RefreshMultipointBtn" Content="Refresh" Style="{StaticResource CapsuleButtonStyle}" Click="OnRefreshMultipointClick" />
-                                        <Button Content="Diagnostics" Style="{StaticResource CapsuleButtonStyle}" Click="OnCopyDiagnosticsClick" />
-                                    </StackPanel>
-                                </Grid>
-
-                                <Grid ColumnSpacing="16">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <ToggleSwitch x:Name="MultipointSwitch" Header="Connect to 2 devices" Toggled="OnMultipointToggled" Visibility="Collapsed" />
-                                    <ToggleSwitch x:Name="PinPlaybackSwitch" Grid.Column="1" Header="Pin playback device" Toggled="OnPinPlaybackToggled" Visibility="Collapsed" />
-                                </Grid>
-
-                                <StackPanel x:Name="MultipointDevicesPanel" Spacing="8" />
-                            </StackPanel>
-                        </Border>
-
                         <!-- Collapsible Smart Features & Settings -->
                         <Expander
                             Header="Smart Features &amp; Settings"
@@ -360,15 +359,18 @@
                                 <ToggleSwitch x:Name="NotifyConnectToggle" Header="Notify when headphones connect" Toggled="OnNotifyConnectToggled" />
 
                                 <TextBlock Text="Global hotkeys" Style="{StaticResource SectionLabelStyle}" />
-                                <Grid ColumnSpacing="8">
+                                <Grid ColumnSpacing="8" RowSpacing="8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
                                     <TextBox x:Name="HotkeyAncBox" Header="Cycle ANC" />
                                     <TextBox x:Name="HotkeyVoiceBox" Grid.Column="1" Header="Voice Focus" />
-                                    <Button Grid.Column="2" Content="Apply" VerticalAlignment="Bottom" Style="{StaticResource CapsuleButtonStyle}" Click="OnApplyHotkeysClick" />
+                                    <Button Grid.Row="1" Grid.ColumnSpan="2" Content="Apply" HorizontalAlignment="Right" Style="{StaticResource CapsuleButtonStyle}" Click="OnApplyHotkeysClick" />
                                 </Grid>
                                 <TextBlock x:Name="HotkeyStatusText" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Visibility="Collapsed" />
                             </StackPanel>
