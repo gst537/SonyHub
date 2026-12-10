@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>SonyHub.WinUI</RootNamespace>
+    <AssemblyName>SonyHub</AssemblyName>
+    <ApplicationIcon>Assets\SonyHub.ico</ApplicationIcon>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- Tag builds pass /p:Version=x.y.z; anything else stays 0.0.0 so dev builds skip the update check. -->
+    <Version Condition="'$(Version)' == ''">0.0.0</Version>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishTrimmed>false</PublishTrimmed>
+    <SonyHubCoreDir Condition="'$(SonyHubCoreDir)' == ''">$(MSBuildThisFileDirectory)..\build-win-$(Platform)\Release</SonyHubCoreDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250602001" />
+    <PackageReference Include="H.NotifyIcon.WinUI" Version="2.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SonyHub.Logic\SonyHub.Logic.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\SonyHub.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\macos\Assets.xcassets\*.imageset\*.png">
+      <Link>Assets\Colorways\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <None Include="$(SonyHubCoreDir)\SonyHubCore.dll" Condition="Exists('$(SonyHubCoreDir)\SonyHubCore.dll')">
+      <Link>SonyHubCore.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

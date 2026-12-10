@@ -481,9 +481,19 @@ void Headphones::setEqualizerCustom(int clearBass, const std::vector<int>& bands
 	{
 		cmd.push_back(clamp(b));
 	}
-	try {
+	if (!isV1 && this->_isWh1000Xm6())
+	{
+		// Compatibility frame only: the ten-band 0x04 frame below is the one that must land on the XM6.
+		try {
+			this->_conn.sendCommand(cmd);
+		} catch (...) {}
+	}
+	else
+	{
+		// The only frame for every other model: a failure must reach the caller, or the cached curve below
+		// claims a change the headphones never took and the bridge never gets to reconnect and retry.
 		this->_conn.sendCommand(cmd);
-	} catch (...) {}
+	}
 
 	// If XM6 and 10 bands were passed, send the 10-band 0x04 format as the final payload
 	if (!isV1 && this->_isWh1000Xm6())

@@ -63,6 +63,164 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "dist/Sony-Hub-${TAG}-macOS-Universal.zip" "dist/Sony-Hub-${TAG}-macOS-Universal.dmg" --clobber
           else
-            gh release create "$TAG" "dist/Sony-Hub-${TAG}-macOS-Universal.zip" "dist/Sony-Hub-${TAG}-macOS-Universal.dmg" --title "Sony Hub $TAG" --generate-notes
+            PRE=""; [[ "$TAG" == *-* ]] && PRE="--prerelease"
+            gh release create "$TAG" "dist/Sony-Hub-${TAG}-macOS-Universal.zip" "dist/Sony-Hub-${TAG}-macOS-Universal.dmg" --title "Sony Hub $TAG" --generate-notes $PRE
           fi
 
+  windows-core:
+    name: Windows Core (${{ matrix.arch }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, ARM64]
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        shell: bash
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          if [ -z "$TAG" ] && [[ "$GITHUB_REF" == refs/tags/v* ]]; then TAG="${GITHUB_REF#refs/tags/}"; fi
+          # Empty for ordinary pushes/PRs: the app then keeps its 0.0.0 dev version.
+          echo "SH_TAG=$TAG" >> "$GITHUB_ENV"
+          echo "SH_VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Configure & Build Windows Core + Tests
+        shell: pwsh
+        run: |
+          cmake -S Client/windows -B build-win-${{ matrix.arch }} -A ${{ matrix.arch }}
+          cmake --build build-win-${{ matrix.arch }} --config Release --parallel
+
+      - name: Run Windows Core & Protocol Tests (x64)
+        if: matrix.arch == 'x64'
+        shell: pwsh
+        run: ctest --test-dir build-win-${{ matrix.arch }} -C Release --output-on-failure
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Run C# Logic Unit Tests (x64)
+        if: matrix.arch == 'x64'
+        shell: pwsh
+        run: dotnet test Client/windows/SonyHub.Tests/SonyHub.Tests.csproj -c Release
+
+      - name: Publish WinUI 3 App (${{ matrix.arch }})
+        shell: pwsh
+        run: |
+          $rid = if ('${{ matrix.arch }}' -eq 'ARM64') { 'win-arm64' } else { 'win-x64' }
+          # An empty /p:Version= would blank the version for every project, so spell out the dev default.
+          $appVersion = if ($env:SH_VERSION) { $env:SH_VERSION } else { '0.0.0' }
+          $coreDir = (Resolve-Path "build-win-${{ matrix.arch }}\Release").Path
+          $outDir = Join-Path $PWD "dist-winui-${{ matrix.arch }}"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          dotnet restore Client/windows/SonyHub.WinUI/SonyHub.WinUI.csproj -r $rid -p:Platform=${{ matrix.arch }}
+          msbuild Client/windows/SonyHub.WinUI/SonyHub.WinUI.csproj `
+            /p:Configuration=Release `
+            /p:Platform=${{ matrix.arch }} `
+            /p:RuntimeIdentifier=$rid `
+            /p:SelfContained=true `
+            /p:WindowsPackageType=None `
+            /p:WindowsAppSDKSelfContained=true `
+            /p:Version=$appVersion `
+            /p:SonyHubCoreDir="$coreDir" `
+            /p:PublishDir="$outDir\" `
+            /t:Publish
+
+      - name: Stage Windows Core Binaries
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist-win-${{ matrix.arch }}" | Out-Null
+          Copy-Item "build-win-${{ matrix.arch }}\Release\SonyHubCore.dll" "dist-win-${{ matrix.arch }}\"
+          Copy-Item "build-win-${{ matrix.arch }}\Release\SonyHubCliSmokeTest.exe" "dist-win-${{ matrix.arch }}\"
+
+      - name: Upload Windows Core Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonyhub-windows-core-${{ matrix.arch }}
+          path: dist-win-${{ matrix.arch }}/*
+          if-no-files-found: error
+
+      - name: Upload Windows WinUI App Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonyhub-windows-app-${{ matrix.arch }}
+          path: dist-winui-${{ matrix.arch }}/**
+          if-no-files-found: error
+
+      - name: Upload Windows WinUI Delta Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonyhub-windows-delta-${{ matrix.arch }}
+          path: |
+            dist-winui-${{ matrix.arch }}/SonyHub.exe
+            dist-winui-${{ matrix.arch }}/SonyHub.dll
+            dist-winui-${{ matrix.arch }}/SonyHub.Logic.dll
+            dist-winui-${{ matrix.arch }}/SonyHubCore.dll
+            dist-winui-${{ matrix.arch }}/SonyHub.deps.json
+            dist-winui-${{ matrix.arch }}/SonyHub.runtimeconfig.json
+            dist-winui-${{ matrix.arch }}/resources.pri
+          if-no-files-found: error
+
+      - name: Package portable zip + installer
+        shell: pwsh
+        run: |
+          $arch = '${{ matrix.arch }}'.ToLower()
+          $ver = if ($env:SH_VERSION) { $env:SH_VERSION } else { '0.0.0' }
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Compress-Archive -Path "dist-winui-${{ matrix.arch }}\*" -DestinationPath "release\Sony-Hub-v$ver-Windows-$arch-Portable.zip"
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/DMyArch=$arch" "/DMyVersion=$ver" `
+            "/DSourceDir=$((Resolve-Path dist-winui-${{ matrix.arch }}).Path)" "/DOutDir=$((Resolve-Path release).Path)" `
+            Client/windows/installer/SonyHub.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
+          Get-ChildItem release | Format-Table Name, Length
+
+      - name: Upload Windows release files (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonyhub-windows-release-${{ matrix.arch }}
+          path: release/*
+          if-no-files-found: error
+
+      - name: Attach to GitHub release
+        if: env.SH_TAG != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # The macOS job may create the release at the same moment; whoever loses the race just uploads.
+          # A tag with a suffix (v0.1.0-beta.1) is a pre-release, so it never becomes "latest".
+          PRE=""; [[ "$SH_TAG" == *-* ]] && PRE="--prerelease"
+          gh release create "$SH_TAG" --title "Sony Hub $SH_TAG" --generate-notes $PRE || true
+          gh release upload "$SH_TAG" release/* --clobber
+
+  winget-manifest:
+    name: Winget manifest
+    needs: windows-core
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Generate manifests from the release installers
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          if [ -z "$TAG" ]; then TAG="${GITHUB_REF#refs/tags/}"; fi
+          gh release download "$TAG" --pattern '*-Setup.exe' --dir setup
+          pwsh Client/windows/installer/New-WingetManifest.ps1 -Tag "$TAG" -OutDir winget \
+            -X64 setup/*x64-Setup.exe -Arm64 setup/*arm64-Setup.exe
+          # Submit by hand to microsoft/winget-pkgs (manifests/g/gst537/SonyHub/<version>/).
+          tar -a -cf "winget-manifests-$TAG.zip" winget
+          gh release upload "$TAG" "winget-manifests-$TAG.zip" --clobber

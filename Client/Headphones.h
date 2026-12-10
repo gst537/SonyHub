@@ -155,7 +155,9 @@ private:
 	Property<int> _asmLevel = { 0, 0 };
 	NC_ASM_SETTING_TYPE _ncAsmSettingType = NC_ASM_SETTING_TYPE::DUAL_SINGLE_OFF;
 	ASM_SETTING_TYPE _asmSettingType = ASM_SETTING_TYPE::LEVEL_ADJUSTMENT;
-	Property<SOUND_POSITION_PRESET> _surroundPosition = { SOUND_POSITION_PRESET::OUT_OF_RANGE, SOUND_POSITION_PRESET::OFF };
+	// Starts fulfilled at OFF: an unfulfilled initial value made isChanged() true on every v1 device, so the
+	// first noise-control change also sent an unrequested VPT SET (48 02 00).
+	Property<SOUND_POSITION_PRESET> _surroundPosition = { SOUND_POSITION_PRESET::OFF, SOUND_POSITION_PRESET::OFF };
 	Property<int> _vptType = { 0, 0 };
 
 	int _batteryLevel = -1;
