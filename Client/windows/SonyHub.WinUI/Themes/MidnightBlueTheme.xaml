@@ -90,7 +90,6 @@
     <SolidColorBrush x:Key="AccentSoftBrush" Color="#2238BDF8" />
     <SolidColorBrush x:Key="AccentBorderBrush" Color="#4438BDF8" />
     <SolidColorBrush x:Key="AccentRingBrush" Color="#5538BDF8" />
-    <SolidColorBrush x:Key="OverlayBrush" Color="#CC090D16" />
     <SolidColorBrush x:Key="CompactSurfaceBrush" Color="#0E1525" />
 
     <!-- Eliminate WinUI 3 default white/black double focus rectangles -->

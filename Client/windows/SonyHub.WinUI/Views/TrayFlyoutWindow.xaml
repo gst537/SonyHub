@@ -7,11 +7,9 @@
     <Border
         x:Name="RootBorder"
         Background="{StaticResource AppBackgroundBrush}"
-        BorderBrush="{StaticResource CardBorderBrush}"
-        BorderThickness="1"
-        CornerRadius="8"
         Padding="16">
 
+        <ContentControl x:Name="FocusRoot" IsTabStop="True" UseSystemFocusVisuals="False" HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch">
         <StackPanel Spacing="12">
             <!-- Connected Header -->
             <StackPanel x:Name="ConnectedPanel" Spacing="12" Visibility="Collapsed">
@@ -40,47 +38,43 @@
                 </Grid>
 
                 <!-- Ambient Sound Control -->
-                <Border Style="{StaticResource CompactCardStyle}">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="Ambient sound control" Style="{StaticResource SectionLabelStyle}" />
-                        <Border Style="{StaticResource SegmentedTrackStyle}">
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Button x:Name="FlyoutNcBtn" Content="ANC" HorizontalAlignment="Stretch" Click="OnNcClick" Style="{StaticResource SegmentButtonStyle}" />
-                                <Button x:Name="FlyoutAsmBtn" Grid.Column="1" Content="Ambient" HorizontalAlignment="Stretch" Click="OnAsmClick" Style="{StaticResource SegmentButtonStyle}" />
-                                <Button x:Name="FlyoutOffBtn" Grid.Column="2" Content="Off" HorizontalAlignment="Stretch" Click="OnOffClick" Style="{StaticResource SegmentButtonStyle}" />
-                            </Grid>
-                        </Border>
+                <StackPanel Spacing="8" Margin="0,4,0,0">
+                    <TextBlock Text="Noise control" Style="{StaticResource SectionLabelStyle}" />
+                    <Border Style="{StaticResource SegmentedTrackStyle}">
+                        <Grid ColumnSpacing="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="FlyoutNcBtn" Content="ANC" HorizontalAlignment="Stretch" Click="OnNcClick" Style="{StaticResource SegmentButtonStyle}" />
+                            <Button x:Name="FlyoutAsmBtn" Grid.Column="1" Content="Ambient" HorizontalAlignment="Stretch" Click="OnAsmClick" Style="{StaticResource SegmentButtonStyle}" />
+                            <Button x:Name="FlyoutOffBtn" Grid.Column="2" Content="Off" HorizontalAlignment="Stretch" Click="OnOffClick" Style="{StaticResource SegmentButtonStyle}" />
+                        </Grid>
+                    </Border>
 
-                        <StackPanel x:Name="FlyoutLevelPanel" Spacing="4" Visibility="Collapsed">
-                            <Grid>
-                                <TextBlock Text="Ambient Level" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" />
-                                <TextBlock x:Name="FlyoutLevelValueText" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
-                            </Grid>
-                            <Slider x:Name="FlyoutLevelSlider" AutomationProperties.Name="Ambient sound level" Maximum="20" Minimum="1" Value="1" StepFrequency="1" ValueChanged="OnLevelChanged" />
-                        </StackPanel>
-
-                        <ToggleSwitch x:Name="FlyoutVoiceToggle" Header="Focus on Voice" Toggled="OnVoiceToggled" Visibility="Collapsed" />
+                    <StackPanel x:Name="FlyoutLevelPanel" Spacing="4" Visibility="Collapsed">
+                        <Grid>
+                            <TextBlock Text="Ambient level" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" />
+                            <TextBlock x:Name="FlyoutLevelValueText" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
+                        </Grid>
+                        <Slider x:Name="FlyoutLevelSlider" AutomationProperties.Name="Ambient sound level" Maximum="20" Minimum="1" Value="1" StepFrequency="1" ValueChanged="OnLevelChanged" />
                     </StackPanel>
-                </Border>
+
+                    <ToggleSwitch x:Name="FlyoutVoiceToggle" Header="Focus on Voice" Toggled="OnVoiceToggled" Visibility="Collapsed" />
+                </StackPanel>
 
                 <!-- Quick Listening Mode / EQ Preset -->
-                <Border x:Name="FlyoutModeEqCard" Style="{StaticResource CompactCardStyle}">
-                    <StackPanel Spacing="8">
-                        <Grid x:Name="FlyoutListeningRow" Visibility="Collapsed">
-                            <TextBlock Text="Listening Mode" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" />
-                            <ComboBox x:Name="FlyoutListeningCombo" AutomationProperties.Name="Listening mode" HorizontalAlignment="Right" MinWidth="150" SelectionChanged="OnListeningChanged" />
-                        </Grid>
-                        <Grid x:Name="FlyoutEqRow" Visibility="Collapsed">
-                            <TextBlock Text="Equalizer" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" />
-                            <ComboBox x:Name="FlyoutEqCombo" AutomationProperties.Name="Equalizer preset" HorizontalAlignment="Right" MinWidth="150" SelectionChanged="OnEqChanged" />
-                        </Grid>
-                    </StackPanel>
-                </Border>
+                <StackPanel x:Name="FlyoutModeEqCard" Spacing="8">
+                    <Grid x:Name="FlyoutListeningRow" Visibility="Collapsed">
+                        <TextBlock Text="Listening mode" VerticalAlignment="Center" FontSize="14" Foreground="{StaticResource PrimaryTextBrush}" />
+                        <ComboBox x:Name="FlyoutListeningCombo" AutomationProperties.Name="Listening mode" HorizontalAlignment="Right" MinWidth="160" SelectionChanged="OnListeningChanged" />
+                    </Grid>
+                    <Grid x:Name="FlyoutEqRow" Visibility="Collapsed">
+                        <TextBlock Text="Equalizer" VerticalAlignment="Center" FontSize="14" Foreground="{StaticResource PrimaryTextBrush}" />
+                        <ComboBox x:Name="FlyoutEqCombo" AutomationProperties.Name="Equalizer preset" HorizontalAlignment="Right" MinWidth="160" SelectionChanged="OnEqChanged" />
+                    </Grid>
+                </StackPanel>
 
                 <!-- Pin Playback Quick Action -->
                 <Button
@@ -102,10 +96,15 @@
             <Border Height="1" Background="{StaticResource CardBorderBrush}" />
 
             <!-- Footer -->
-            <Grid>
-                <Button Content="Open Sony Hub" Style="{StaticResource CapsuleButtonStyle}" Click="OnOpenConsoleClick" />
-                <Button Content="Quit" HorizontalAlignment="Right" Style="{StaticResource CapsuleButtonStyle}" Click="OnQuitClick" />
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button Content="Open Sony Hub" HorizontalAlignment="Stretch" Style="{StaticResource CapsuleButtonStyle}" Click="OnOpenConsoleClick" />
+                <Button Grid.Column="1" Content="Quit" HorizontalAlignment="Stretch" Style="{StaticResource CapsuleButtonStyle}" Click="OnQuitClick" />
             </Grid>
         </StackPanel>
+        </ContentControl>
     </Border>
 </Window>

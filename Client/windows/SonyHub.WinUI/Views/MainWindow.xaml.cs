@@ -396,7 +396,7 @@ public sealed partial class MainWindow : Window
                 Fill = new SolidColorBrush(Color.FromArgb(0xFF, r, g, b)),
                 Stroke = new SolidColorBrush(selected
                     ? ThemeService.Brush("AccentBrush").Color
-                    : ThemeService.Brush("CardBorderBrush").Color),
+                    : ThemeService.Brush("SecondaryTextBrush").Color),
                 StrokeThickness = selected ? 2.5 : 1,
             };
 
@@ -416,8 +416,8 @@ public sealed partial class MainWindow : Window
     {
         bool locked = _vm.IsEqualizerLockedByListeningMode;
         EqLockedOverlay.Visibility = locked ? Visibility.Visible : Visibility.Collapsed;
-        EqualizerContentPanel.Opacity = locked ? 0.35 : 1.0;
-        EqualizerContentPanel.IsHitTestVisible = !locked;
+        // Hidden, not dimmed: a message laid over faded sliders was unreadable.
+        EqualizerContentPanel.Visibility = locked ? Visibility.Collapsed : Visibility.Visible;
 
         int hwIdx = Array.FindIndex(EqPresetCatalog.HardwarePresets, p => p.PresetByte == _vm.EqPreset);
         HwPresetCombo.SelectedIndex = Math.Max(hwIdx, 0);

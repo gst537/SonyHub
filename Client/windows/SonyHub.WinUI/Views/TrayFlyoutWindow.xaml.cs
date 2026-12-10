@@ -23,6 +23,9 @@ public sealed partial class TrayFlyoutWindow : Window
     private bool _syncing;
     private string _lastFlyoutImagePath = "";
 
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hwnd);
+
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
@@ -45,7 +48,8 @@ public sealed partial class TrayFlyoutWindow : Window
 
         if (_appWindow.Presenter is OverlappedPresenter presenter)
         {
-            presenter.SetBorderAndTitleBar(false, false);
+            // Keep the system frame: without it Windows draws a bright unthemed edge. DWM rounds it and hides its outline below.
+            presenter.SetBorderAndTitleBar(true, false);
             presenter.IsAlwaysOnTop = true;
             presenter.IsResizable = false;
             presenter.IsMinimizable = false;
@@ -54,11 +58,12 @@ public sealed partial class TrayFlyoutWindow : Window
 
         try
         {
+            int dark = ThemeService.Current.IsLight ? 0 : 1; // DWMWA_USE_IMMERSIVE_DARK_MODE
+            DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int));
             int round = 2; // DWMWCP_ROUND
             DwmSetWindowAttribute(hwnd, 33, ref round, sizeof(int));
-            uint b = ThemeService.Current.Border;
-            int borderColor = (int)(((b & 0xFF) << 16) | (b & 0xFF00) | ((b >> 16) & 0xFF)); // RGB -> COLORREF 0x00BBGGRR
-            DwmSetWindowAttribute(hwnd, 34, ref borderColor, sizeof(int));
+            int noBorder = unchecked((int)0xFFFFFFFE); // DWMWA_BORDER_COLOR = DWMWA_COLOR_NONE: rounded corners, no outline
+            DwmSetWindowAttribute(hwnd, 34, ref noBorder, sizeof(int));
         }
         catch { }
 
@@ -78,6 +83,8 @@ public sealed partial class TrayFlyoutWindow : Window
         SyncFromViewModel();
         PositionNearTaskbar();
         Activate();
+        // Otherwise the first button opens with a heavy focus ring; Tab still moves into the controls from here.
+        FocusRoot.Focus(FocusState.Programmatic);
     }
 
     public void HideFlyout()
@@ -87,23 +94,21 @@ public sealed partial class TrayFlyoutWindow : Window
 
     private void PositionNearTaskbar()
     {
-        const int width = 368;
         var display = DisplayArea.GetFromWindowId(_appWindow.Id, DisplayAreaFallback.Primary);
         RectInt32 work = display.WorkArea;
+        // From the window handle, so it is known even before the first layout.
+        double scale = GetDpiForWindow(WindowNative.GetWindowHandle(this)) / 96.0;
+        if (scale <= 0) scale = 1;
 
-        // Size to the content (the cards that show depend on the headphones); fall back to fixed sizes before the first layout.
-        int height = _vm.Connected ? 470 : 210;
-        double scale = RootBorder.XamlRoot?.RasterizationScale ?? 0;
-        if (scale > 0)
-        {
-            RootBorder.Measure(new Windows.Foundation.Size(width / scale, double.PositiveInfinity));
-            int measured = (int)Math.Ceiling(RootBorder.DesiredSize.Height * scale);
-            if (measured > 0) height = Math.Min(measured, work.Height - 24);
-        }
+        // Size to the content (which cards show depends on the headphones).
+        RootBorder.Measure(new Windows.Foundation.Size(FlyoutPlacement.Width, double.PositiveInfinity));
+        double content = RootBorder.DesiredSize.Height > 0 ? RootBorder.DesiredSize.Height : (_vm.Connected ? 500 : 220);
 
-        int x = work.X + work.Width - width - 12;
-        int y = work.Y + work.Height - height - 12;
-        _appWindow.MoveAndResize(new RectInt32(x, y, width, height));
+        var (width, height) = FlyoutPlacement.ClientSize(scale, content, work.Height);
+        // The client area, not the outer window: a frame would otherwise cut the footer buttons off.
+        _appWindow.ResizeClient(new SizeInt32(width, height));
+        var (x, y) = FlyoutPlacement.Position(work.X, work.Y, work.Width, work.Height, _appWindow.Size.Width, _appWindow.Size.Height, scale);
+        _appWindow.Move(new PointInt32(x, y));
     }
 
     private void OnWindowActivated(object sender, WindowActivatedEventArgs args)

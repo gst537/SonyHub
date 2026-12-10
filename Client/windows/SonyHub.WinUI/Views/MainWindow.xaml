@@ -299,21 +299,14 @@
                                     </StackPanel>
                                 </StackPanel>
 
-                                <Border
-                                    x:Name="EqLockedOverlay"
-                                    Background="{StaticResource OverlayBrush}"
-                                    CornerRadius="8"
-                                    Padding="20"
-                                    Visibility="Collapsed">
+                                <StackPanel x:Name="EqLockedOverlay" Spacing="8" Visibility="Collapsed">
+                                    <TextBlock Text="Equalizer" Style="{StaticResource SectionLabelStyle}" />
                                     <TextBlock
                                         Text="Equalizer is managed by the active Hardware Listening Mode. Switch back to Standard to adjust EQ."
-                                        FontSize="12"
-                                        Foreground="{StaticResource SecondaryTextBrush}"
-                                        TextAlignment="Center"
-                                        TextWrapping="Wrap"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center" />
-                                </Border>
+                                        FontSize="14"
+                                        Foreground="{StaticResource PrimaryTextBrush}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
                             </Grid>
                         </Border>
 
